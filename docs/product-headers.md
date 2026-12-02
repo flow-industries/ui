@@ -89,7 +89,7 @@ Put places a person moves between in the Dock; content navigation (a file tree, 
 | Status | Ring |
 | --- | --- |
 | Online | A full ring in `--success-foreground` |
-| Idle | A grey ring, open clockwise from 12 o'clock by `away` minutes ("Idle for 12 minutes") |
+| Idle | A full grey ring; `away` minutes name it ("Idle for 12 minutes") |
 | Busy | A `--destructive` ring cut by a minus bar |
 | Invisible | Dashed, only with `self`; everyone else sees Offline |
 | Offline | No ring; the photo greys to 55% |

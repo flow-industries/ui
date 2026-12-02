@@ -96,21 +96,15 @@ function awayLabel(minutes: number) {
   return `Idle for ${h} ${h === 1 ? "hour" : "hours"}`;
 }
 
-/** Degrees the idle ring stays open, clockwise from 12 o'clock: wider the longer someone is away. */
-function awayGap(minutes: number | undefined) {
-  if (minutes === undefined) return 90;
-  return Math.min(306, Math.max(30, 30 + minutes * 4.6));
-}
-
 /**
  * Availability as a ring around an avatar: 2px wide, 2px out, concentric with
  * the avatar's corners. Place it inside `Avatar`. Online is a full ring, idle a
- * grey ring left open clockwise by time away, busy a ring cut by a minus bar,
+ * full grey ring, busy a ring cut by a minus bar,
  * invisible (only in your own view) dashed; offline draws no ring and greys the
  * photo. Every state is named for assistive technology. Missing status renders
  * nothing.
  *
- * @param away  Minutes idle: opens the idle ring further and names it ("Idle for 12 minutes").
+ * @param away  Minutes idle: names the idle ring ("Idle for 12 minutes").
  * @param label Overrides the accessible name, e.g. "Busy until 15:00".
  */
 function PresenceRing({
@@ -119,7 +113,6 @@ function PresenceRing({
   away,
   label,
   className,
-  style,
   ...props
 }: Omit<React.ComponentProps<"span">, "children"> & {
   status?: PresenceStatus | null;
@@ -134,7 +127,6 @@ function PresenceRing({
     (visibleStatus === "idle" && away !== undefined
       ? awayLabel(away)
       : presenceAppearance[visibleStatus].label);
-  const gap = visibleStatus === "idle" ? awayGap(away) : null;
 
   return (
     <span
@@ -149,14 +141,6 @@ function PresenceRing({
         ringClassName[visibleStatus],
         className,
       )}
-      style={
-        gap === null
-          ? style
-          : {
-              maskImage: `conic-gradient(transparent 0deg ${gap}deg, #000 ${gap}deg)`,
-              ...style,
-            }
-      }
       {...props}
     >
       {visibleStatus === "busy" ? (

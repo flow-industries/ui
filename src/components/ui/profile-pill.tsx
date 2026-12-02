@@ -57,7 +57,7 @@ const avatarSize = { sm: "sm", md: "default", lg: "lg" } as const;
  * @param status      Presence, drawn as a ring; none leaves the avatar unmarked.
  * @param self        The viewer's own pill: Invisible shows dashed rather than
  *                    as Offline.
- * @param away        Minutes idle: opens the idle ring and names it.
+ * @param away        Minutes idle: names the idle ring.
  * @param statusLabel Overrides the ring's accessible name ("Busy until 15:00").
  */
 function ProfilePill({
