@@ -1963,9 +1963,9 @@ function ComponentsShowcase() {
         <div className="flex flex-col gap-6" data-testid="presence-showcase">
           <p className="text-muted-foreground">
             Availability is a ring around the avatar, different in shape as well
-            as colour, and every ring is named. Idle opens clockwise from 12
-            o&apos;clock the longer someone is away. Invisible is shown only to
-            you; other people see Offline. Missing presence leaves the avatar
+            as colour, and every ring is named. Idle is a full grey ring, named
+            by how long someone has been away. Invisible is shown only to you;
+            other people see Offline. Missing presence leaves the avatar
             unmarked.
           </p>
           {(["sm", "md", "lg"] as const).map((size) => (

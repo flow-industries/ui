@@ -56,8 +56,7 @@ for (const theme of ["light", "dark"] as const) {
                 : false,
               signature: [
                 style.borderTopStyle,
-                style.borderTopColor === "rgba(0, 0, 0, 0)" ? "none" : "ring",
-                style.maskImage === "none" ? "closed" : "open",
+                style.borderTopColor,
                 element.children.length > 0 ? "cut" : "whole",
                 photo.includes("grayscale") ? "grey" : "photo",
               ].join(" "),
