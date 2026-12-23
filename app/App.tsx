@@ -3741,7 +3741,7 @@ export function App() {
                         <Logomark start="Flow" end="Game" size="2xl" />
                         <Logomark start="Flow" end="Talk" size="xl" />
                         <Logomark start="Flow" end="Iron" size="lg" />
-                        <Logomark start="Flow" end="ID" />
+                        <Logomark start="Flow" end="Time" />
                         <Logomark start="Flow" end="UI" size="sm" />
                       </div>
                     </div>
@@ -3751,7 +3751,7 @@ export function App() {
                         <Wordmark start="Flow" end="Game" size="2xl" />
                         <Wordmark start="Flow" end="Talk" size="xl" />
                         <Wordmark start="Flow" end="Iron" size="lg" />
-                        <Wordmark start="Flow" end="ID" />
+                        <Wordmark start="Flow" end="Time" />
                         <Wordmark start="Flow" end="UI" size="sm" />
                       </div>
                     </div>
