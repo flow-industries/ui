@@ -2808,9 +2808,6 @@ function ComponentsShowcase() {
               <Logo size={14} /> Flow Game
             </NavListItem>
             <NavListItem href="#">
-              <Logo size={14} /> Flow ID
-            </NavListItem>
-            <NavListItem href="#">
               <Logo size={14} /> Flow Talk
             </NavListItem>
           </NavListGroup>

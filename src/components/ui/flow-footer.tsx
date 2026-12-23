@@ -18,7 +18,6 @@ import { StatusWidget } from "./status-widget";
 const FLOW_LINKS = {
   home: "https://flow.industries",
   game: "https://flow.game",
-  id: "https://id.flow.industries",
   ui: "https://ui.flow.industries",
   docs: "https://docs.flow.industries",
   status: "https://status.flow.industries",
@@ -72,10 +71,6 @@ const defaultProducts: FooterLinkItem[] = [
   {
     label: <Logomark size="default" start="Flow" end="Game" />,
     href: FLOW_LINKS.game,
-  },
-  {
-    label: <Logomark size="default" start="Flow" end="ID" />,
-    href: FLOW_LINKS.id,
   },
   {
     label: <Logomark size="default" start="Flow" end="UI" />,

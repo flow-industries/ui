@@ -1,12 +1,3 @@
-import {
-  type ActionCatalogEntry,
-  type ActiveAction,
-  actionHeadline,
-  estimateActionXp,
-  flowMultiplier,
-  formatElapsed,
-  STUDY_SOURCE,
-} from "@flow-industries/id/focus";
 import { ChevronLeft, Pause, Play, Repeat, Square } from "lucide-react";
 import {
   createContext,
@@ -17,29 +8,26 @@ import {
 } from "react";
 import { Button } from "../components/ui/button";
 import { cn } from "../utils/cn";
+import { STUDY_SOURCE } from "./core";
 import {
   type FocusContextValue,
   type StartFocusOptions,
   useFocusElapsed,
 } from "./provider";
+import { actionHeadline, formatElapsed } from "./session";
 import { StudySubjectPicker } from "./study-subject-picker";
 import { type FocusText, FocusTextProvider, useFocusText } from "./text";
+import type { ActionCatalogEntry, ActionSurface, ActiveAction } from "./types";
+import { catalogEntryFor, estimateActiveXp, flowMultiplier } from "./xp";
 
 type Picking = { step: "actions" | "study"; replace: boolean };
 
-export function catalogEntryFor(
-  catalog: ActionCatalogEntry[] | null,
-  source: string,
-): ActionCatalogEntry | null {
-  return catalog?.find((entry) => entry.id === source) ?? null;
-}
-
 export interface FocusPanelProps {
   focus: FocusContextValue;
-  text?: FocusText;
-  surface?: "game" | "talk" | "web";
+  text?: FocusText | undefined;
+  surface?: ActionSurface | undefined;
   managementLink?: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 const PanelContext = createContext<FocusPanelProps | null>(null);
 function usePanel(): FocusPanelProps {
@@ -64,7 +52,7 @@ export function FocusPanel(props: FocusPanelProps): ReactNode {
 }
 
 interface PanelProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 function Panel({ className }: PanelProps): ReactNode {
@@ -134,7 +122,7 @@ interface PickerViewProps {
   replace: boolean;
   onStudy: () => void;
   onStarted: () => void;
-  onBack?: () => void;
+  onBack?: (() => void) | undefined;
 }
 
 function PickerView({
@@ -326,14 +314,7 @@ function RunningView({ active, onSwitch }: RunningViewProps): ReactNode {
   const elapsed = useFocusElapsed(focus.state);
   const { surface } = usePanel();
   const { formatNumber, t } = useFocusText();
-  const entry = catalogEntryFor(focus.catalog, active.source);
-  const xp = entry
-    ? estimateActionXp(entry, {
-        elapsedSeconds: elapsed,
-        priorMinutes: active.priorMinutes,
-        flowScore: active.flowScore,
-      })
-    : null;
+  const xp = estimateActiveXp(focus.catalog, active, elapsed);
   const headline = actionHeadline(active, t("focus.title"));
 
   return (
@@ -360,7 +341,7 @@ function RunningView({ active, onSwitch }: RunningViewProps): ReactNode {
             {formatElapsed(elapsed)}
           </span>
         </div>
-        {xp !== null ? (
+        {xp !== null && active.flowScore !== null ? (
           <div className="text-end">
             <div className="font-semibold tabular-nums" data-focus-xp={xp}>
               {t("focus.xp", { xp: formatNumber(xp) })}
@@ -424,19 +405,22 @@ function FinishedView(): ReactNode {
   if (!finished) return null;
   const headline = actionHeadline(finished, t("focus.title"));
   const elapsed = formatElapsed(finished.durationSeconds);
+  const { xpGranted } = finished;
+  let summary = t("focus.finishedNoXp", { action: headline, elapsed });
+  if (xpGranted === null) {
+    summary = t("focus.finishedTime", { action: headline, elapsed });
+  } else if (xpGranted > 0) {
+    summary = t("focus.finishedSummary", {
+      action: headline,
+      elapsed,
+      xp: formatNumber(xpGranted),
+    });
+  }
   return (
     <>
       <h2 className="font-semibold text-base">{t("focus.finishedTitle")}</h2>
-      <p role="status" data-focus-granted={finished.xpGranted}>
-        <bdi data-user-content="">
-          {finished.xpGranted > 0
-            ? t("focus.finishedSummary", {
-                action: headline,
-                elapsed,
-                xp: formatNumber(finished.xpGranted),
-              })
-            : t("focus.finishedNoXp", { action: headline, elapsed })}
-        </bdi>
+      <p role="status" data-focus-granted={xpGranted ?? undefined}>
+        <bdi data-user-content="">{summary}</bdi>
       </p>
       <Button
         type="button"

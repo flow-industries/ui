@@ -60,30 +60,61 @@ MIT
 ## Practice sessions
 
 `@flow-industries/ui/focus` is an opt-in entry point for `FocusProvider`,
-`FocusPanel`, `StudySubjectPicker`, and the associated hooks and types. Install
-`@flow-industries/id` version 0.22.0 or newer alongside the UI package to use it.
-The SDK peer is optional for applications using only other UI components.
+`FocusPanel`, `StudySubjectPicker`, and the hooks, types and client they use.
+`@flow-industries/ui/focus/core` is the same without React components: the
+types, `createPracticeClient`, the session reducer, subject search and the XP
+estimate, for servers and tests.
+
+The provider takes its data client as the `api` prop. `createPracticeClient`
+calls `/api/practice/*` on the page's own origin, so the session cookie
+identifies the person and the browser holds no token.
 
 ```tsx
-import { createFocusApi } from "@flow-industries/id/focus";
-import { FocusPanel, FocusProvider, useFocus } from "@flow-industries/ui/focus";
+import {
+  createPracticeClient,
+  FocusPanel,
+  FocusProvider,
+  useFocus,
+} from "@flow-industries/ui/focus";
+
+const api = createPracticeClient({ surface: "web" });
 
 function Practice() {
   const focus = useFocus();
   return <FocusPanel focus={focus} surface="web" />;
 }
 
-// Keep this API instance stable; credentials and surface belong to the host.
-const api = createFocusApi(authHost, getToken, "web");
-
-<FocusProvider api={api} viewerId={viewerId}>
+<FocusProvider api={api} viewerId={accountId}>
   <Practice />
 </FocusProvider>;
 ```
 
-Pass a stable authenticated account ID as `viewerId`, or `null` for an inert
-provider. The host retains its guest, disabled-account, and embedded-surface
-policy: omit the provider/panel wherever practice must be excluded. Account
+`baseUrl` replaces `/api/practice`, and `fetch` replaces the global one. Any
+object implementing `FocusApi` works in place of the client.
+
+| Method | Request |
+| --- | --- |
+| `catalog()` | `GET /actions` |
+| `active()` | `GET /active`, `null` when idle |
+| `start(request)` | `POST /start`; `409 {error: "active_session", active}` resolves as a value |
+| `event(request)` | `POST /event` |
+| `finish(request)` | `POST /finish` |
+| `studyCatalog()` | `GET /catalog` |
+| `subjects(options)` | `GET /subjects`, `?archived=1` to include archived ones |
+| `createSubject(input)` | `POST /subjects` |
+| `updateSubject(id, patch)` | `PATCH /subjects/:id` |
+| `deleteSubject(id)` | `DELETE /subjects/:id` |
+| `summary(range)` | `GET /summary?range=` |
+| `sessions(options)` | `GET /sessions?subject=&before=&limit=` |
+| `checkIns(options)` | `GET /check-ins?subject=&from=&to=` |
+| `setCheckIn(id, date, input)` | `PUT /subjects/:id/check-ins/:date` |
+
+Every other non-2xx answer throws `FocusRequestError` with `status` and
+`reason`, the `error` code of the response body. `flowScore` and `xpGranted` may
+be `null` when the server does not know them; the panel then shows time only.
+
+Pass a stable account ID as `viewerId`, or `null` for an inert provider, which is
+also right for guests. Account
 changes clear session and subject state and discard old asynchronous responses.
 The provider restores active sessions on mount and refreshes when the document
 becomes visible. Outside a provider, hooks return an inert value.

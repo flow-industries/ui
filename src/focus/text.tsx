@@ -33,6 +33,7 @@ const CATALOG = {
     "{action}, paused at {elapsed}, about {xp} XP. Open the running action.",
   "focus.finishedTitle": "Nice work",
   "focus.finishedSummary": "{action} · {elapsed} · +{xp} XP",
+  "focus.finishedTime": "{action} · {elapsed}",
   "focus.finishedNoXp":
     "{action} · {elapsed} · too short to earn XP this time.",
   "focus.conflictTitle": "Already in progress",
@@ -102,7 +103,7 @@ export function createFocusText(
 export const defaultFocusText = createFocusText();
 const FocusTextContext = createContext(defaultFocusText);
 interface FocusTextProviderProps {
-  text?: FocusText;
+  text?: FocusText | undefined;
   children: ReactNode;
 }
 

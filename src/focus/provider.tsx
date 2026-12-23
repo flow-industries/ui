@@ -1,16 +1,4 @@
 import {
-  type ActionCatalogEntry,
-  type CreateStudySubjectInput,
-  elapsedSeconds,
-  type FocusApi,
-  type FocusSessionState,
-  focusSessionReducer,
-  INITIAL_FOCUS_STATE,
-  isActiveSessionConflict,
-  type StudyCatalog,
-  type StudySubject,
-} from "@flow-industries/id/focus";
-import {
   createContext,
   type ReactNode,
   useCallback,
@@ -22,11 +10,25 @@ import {
   useRef,
   useState,
 } from "react";
+import { isActiveSessionConflict } from "./client";
+import {
+  elapsedSeconds,
+  type FocusSessionState,
+  focusSessionReducer,
+  INITIAL_FOCUS_STATE,
+} from "./session";
+import type {
+  ActionCatalogEntry,
+  CreateStudySubjectInput,
+  FocusApi,
+  StudyCatalog,
+  StudySubject,
+} from "./types";
 
 export interface StartFocusOptions {
   source: string;
-  subjectId?: string;
-  replace?: boolean;
+  subjectId?: string | undefined;
+  replace?: boolean | undefined;
 }
 
 export type StartFocusOutcome = "started" | "conflict" | "failed";
@@ -88,7 +90,10 @@ const EMPTY: FocusContextValue = {
 const FocusContext = createContext<FocusContextValue>(EMPTY);
 
 export interface FocusProviderProps {
+  /** Keep the instance stable: a new one clears and reloads everything. */
   api: FocusApi;
+  /** The signed-in account's stable id. Null leaves the provider inert, which
+   * is also right for guests. */
   viewerId: string | null;
   children: ReactNode;
 }
