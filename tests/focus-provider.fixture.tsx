@@ -1,6 +1,6 @@
-import { createFocusApi, type FocusApi } from "@flow-industries/id/focus";
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { createPracticeClient, type FocusApi } from "../src/focus/core";
 import { FocusProvider, useFocus } from "../src/focus/provider";
 
 function Observer() {
@@ -20,7 +20,7 @@ function Fixture() {
   const [viewer, setViewer] = useState("Alice");
   const api = useMemo<FocusApi>(
     () => ({
-      ...createFocusApi("https://unused.invalid", async () => null, "web"),
+      ...createPracticeClient({ surface: "web" }),
       active: async () => null,
       catalog: async () => ({ actions: [] }),
       studyCatalog: async () => {

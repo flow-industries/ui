@@ -3,7 +3,6 @@
 
 @source "../src";
 @source "../tests";
-@source "../node_modules/@flow-industries/id/dist/sdk/react";
 @source ".";
 
 @font-face {

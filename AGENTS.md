@@ -16,6 +16,7 @@ src/
   utils/cn.ts           <- clsx + tailwind-merge
   hooks/use-mobile.ts   <- Mobile detection hook
   loaders/              <- Loader + one Hairline figure per product (kernel vendored, MIT)
+  focus/                <- Practice timer: session reducer, subject search, same-origin client, provider, panel. core.ts is the React-free entry
   components/
     logo.tsx            <- Flow logo + LogoSpinner
     icons.tsx           <- Social icons (X, Discord, GitHub, Bluesky)
@@ -70,5 +71,5 @@ token stored anywhere).
 - Toast uses Base UI native Toast, not sonner.
 - Drawer uses Base UI native Drawer, not vaul.
 - Motion-based components (accordion, tabs, word-flash) respect `useReducedMotion()`.
-- Page-level loading states use `Loader` from `@flow-industries/ui/loaders` with the product's figure, not full-page `Skeleton` layouts. Figures in `src/loaders/figures/` are written with the `hairline-create` skill (from `@lucasmarkes/hairline`) and kept in its format so they can be iterated there; `kernel.ts` is the package's kernel, unchanged. Biome skips both. Each figure's default export ends in `satisfies LoaderFigure`, so its literal infers the tuple types consumers need; `tsconfig.loaders.json` typechecks the loaders under consumer-strict flags (`noUncheckedIndexedAccess` and friends), because ui ships source and consumers compile it with their own settings. A figure must loop on its own from the first frame and hold a composed rest pose under reduced motion.
+- Page-level loading states use `Loader` from `@flow-industries/ui/loaders` with the product's figure, not full-page `Skeleton` layouts. Figures in `src/loaders/figures/` are written with the `hairline-create` skill (from `@lucasmarkes/hairline`) and kept in its format so they can be iterated there; `kernel.ts` is the package's kernel, unchanged. Biome skips both. Each figure's default export ends in `satisfies LoaderFigure`, so its literal infers the tuple types consumers need; `tsconfig.consumer.json` typechecks the loaders and `src/focus` under consumer-strict flags (`noUncheckedIndexedAccess` and friends), because ui ships source and consumers compile it with their own settings. A figure must loop on its own from the first frame and hold a composed rest pose under reduced motion.
 - No sidebar-specific color tokens — sidebar uses `secondary`, `tertiary`, `foreground` directly.

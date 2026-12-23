@@ -1,14 +1,3 @@
-import type {
-  StudyCatalog,
-  StudyCategory,
-  StudyField,
-  StudySubject,
-} from "@flow-industries/id/focus";
-import {
-  recentSubjects,
-  type StudySearchHit,
-  searchStudy,
-} from "@flow-industries/id/focus";
 import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import {
   type FormEvent,
@@ -25,11 +14,22 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { cn } from "../utils/cn";
 import {
+  recentSubjects,
+  type StudySearchHit,
+  searchStudy,
+} from "./study-search";
+import {
   type FocusText,
   FocusTextProvider,
   isolateBidi,
   useFocusText,
 } from "./text";
+import type {
+  StudyCatalog,
+  StudyCategory,
+  StudyField,
+  StudySubject,
+} from "./types";
 
 const CLAIM_FOCUS_RETRY_MS = 30;
 const CLAIM_FOCUS_ATTEMPTS = 6;
@@ -66,22 +66,22 @@ function useClaimFocus(
 }
 
 export interface StudySubjectPickerProps {
-  text?: FocusText;
+  text?: FocusText | undefined;
   catalog: StudyCatalog | null;
   subjects: StudySubject[] | null;
   /** Data could not be loaded; the picker still offers "Add your own". */
-  failed?: boolean;
+  failed?: boolean | undefined;
   /** A start or create is in flight — options stay visible but inert. */
-  busy?: boolean;
+  busy?: boolean | undefined;
   /** Seconds studied today per subject id, rendered as "today: 42 min".
-   * Omitted until the summary API exists; the row simply shows nothing. */
-  todaySeconds?: Record<string, number>;
+   * A subject without an entry shows nothing. */
+  todaySeconds?: Record<string, number> | undefined;
   onPick: (subject: StudySubject) => void;
   onCreate: (request: { name?: string; field?: string }) => void;
   /** Rendered as the leading back control when the host has a previous step. */
-  onBack?: () => void;
-  autoFocus?: boolean;
-  className?: string;
+  onBack?: (() => void) | undefined;
+  autoFocus?: boolean | undefined;
+  className?: string | undefined;
 }
 
 type PickerOption =
@@ -493,7 +493,7 @@ function Picker({
 
 interface OptionBodyProps {
   option: PickerOption;
-  todaySeconds?: Record<string, number>;
+  todaySeconds?: Record<string, number> | undefined;
 }
 
 function OptionBody({ option, todaySeconds }: OptionBodyProps): ReactNode {
@@ -574,7 +574,7 @@ interface AddSubjectFormProps {
   busy: boolean;
   onSubmit: (request: { name: string; field?: string }) => void;
   onBack: () => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 function AddSubjectForm({

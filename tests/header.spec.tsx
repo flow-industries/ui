@@ -66,16 +66,6 @@ for (const width of [320, 390, 768, 1280]) {
       await page.route("**/header-fixture.js", (route) =>
         route.fulfill({ contentType: "text/javascript", body: script }),
       );
-      await page.route("**/api/users/*", async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 350));
-        await route.fulfill({
-          json: {
-            image: route.request().url().endsWith("long_account_name")
-              ? "/failed-avatar.svg"
-              : "/avatar.svg",
-          },
-        });
-      });
       await page.route("**/avatar.svg", async (route) => {
         await new Promise((resolve) => setTimeout(resolve, 350));
         await route.fulfill({

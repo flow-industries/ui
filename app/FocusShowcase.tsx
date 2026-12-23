@@ -1,12 +1,14 @@
-import {
-  type ActiveAction,
-  createFocusApi,
-  type FocusApi,
-  type StudySubject,
-} from "@flow-industries/id/focus";
 import { type ReactNode, useMemo, useState } from "react";
 import { Button } from "../src/components/ui/button";
-import { FocusPanel, FocusProvider, useFocus } from "../src/focus";
+import {
+  type ActiveAction,
+  createPracticeClient,
+  type FocusApi,
+  FocusPanel,
+  FocusProvider,
+  type StudySubject,
+  useFocus,
+} from "../src/focus";
 
 const catalog = {
   version: 1,
@@ -22,11 +24,7 @@ const catalog = {
 };
 
 function createDemoApi(viewer: string): FocusApi {
-  const base = createFocusApi(
-    "https://unused.invalid",
-    async () => null,
-    "web",
-  );
+  const base = createPracticeClient({ surface: "web" });
   const key = `focus-showcase-${viewer}`;
   function read(): ActiveAction | null {
     // SAFETY: This showcase reads only the session shape it writes under its viewer-specific key.

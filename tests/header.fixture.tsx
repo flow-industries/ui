@@ -1,56 +1,62 @@
-import {
-  createStaticFlow,
-  type Flow,
-  type FlowState,
-} from "@flow-industries/id";
-import { FlowIdProvider, ProfileButton } from "@flow-industries/id/react";
+import { useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { Button } from "../src/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../src/components/ui/dropdown-menu";
 import {
   Header,
   HeaderActions,
   HeaderBrand,
 } from "../src/components/ui/header";
+import { ProfilePill } from "../src/components/ui/profile-pill";
 
-let state: FlowState = {
-  user: { id: "alice", username: "alice" },
-  jwt: null,
-  credential: null,
-  address: null,
-};
-const listeners = new Set<(state: FlowState) => void>();
-function update(username: string | null) {
-  state = { ...state, user: username ? { id: username, username } : null };
-  for (const listener of listeners) listener(state);
+const accounts = [
+  { username: "alice", image: "/avatar.svg" },
+  { username: "long_account_name", image: "/failed-avatar.svg" },
+];
+
+interface AccountControlProps {
+  username: string | null;
+  onSwitch: (username: string) => void;
 }
-const flow: Flow = Object.assign(
-  createStaticFlow(null, { host: "http://localhost:4273" }),
-  {
-    getState: () => state,
-    subscribe: (listener: (state: FlowState) => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    listAccounts: async () => ({
-      activeUserId: state.user?.id ?? null,
-      accounts: [
-        { id: "alice", username: "alice", image: null },
-        { id: "long_account_name", username: "long_account_name", image: null },
-      ],
-    }),
-    switchAccounts: (options: { userId: string }) => {
-      update(options.userId);
-      return new Promise<never>(() => {});
-    },
-  },
-);
+
+function AccountControl({ username, onSwitch }: AccountControlProps) {
+  const account = accounts.find((entry) => entry.username === username);
+  if (!account) return <Button variant="secondary">Sign in</Button>;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <ProfilePill
+            aria-label={`Account menu for ${account.username}`}
+            username={account.username}
+            image={account.image}
+          />
+        }
+      />
+      <DropdownMenuContent>
+        {accounts.map((entry) => (
+          <DropdownMenuItem
+            key={entry.username}
+            onClick={() => onSwitch(entry.username)}
+          >
+            {entry.username}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export function HeaderFixture() {
+  const [username, setUsername] = useState<string | null>("alice");
   return (
-    <FlowIdProvider flow={flow}>
-      {(["ID", "Time", "Status", "Industries", "Game", "UI"] as const).map(
+    <>
+      {(["Talk", "Time", "Status", "Industries", "Game", "UI"] as const).map(
         (label) => (
           <Header
             key={label}
@@ -65,7 +71,7 @@ export function HeaderFixture() {
             <HeaderBrand
               label={label}
               render={
-                label === "ID" || label === "Industries" ? (
+                label === "Talk" || label === "Industries" ? (
                   // biome-ignore lint/a11y/useAnchorContent: HeaderBrand injects the visible label through useRender
                   <a href="#account" aria-label={`${label} account`} />
                 ) : undefined
@@ -78,14 +84,14 @@ export function HeaderFixture() {
                   : undefined
               }
             >
-              <ProfileButton className="[&_[data-flow-profile]]:align-top" />
+              <AccountControl username={username} onSwitch={setUsername} />
             </HeaderActions>
           </Header>
         ),
       )}
-      <Button onClick={() => update(null)}>Signed out</Button>
-      <Button onClick={() => update("alice")}>Restore</Button>
-    </FlowIdProvider>
+      <Button onClick={() => setUsername(null)}>Signed out</Button>
+      <Button onClick={() => setUsername("alice")}>Restore</Button>
+    </>
   );
 }
 

@@ -33,7 +33,7 @@ const avatarSize = { sm: "sm", md: "default", lg: "lg" } as const;
 /**
  * The signed-in user's identity — username, then their avatar with its presence
  * ring — used wherever an app shows who is signed in: the top row's end slot,
- * Flow ID's own pill, the game menu. Small (a 24px avatar) by default, which is
+ * the account menu, the game menu. Small (a 24px avatar) by default, which is
  * the header size. Rendering only: it holds no session state and fetches
  * nothing, so callers pass whatever identity they already have.
  *
