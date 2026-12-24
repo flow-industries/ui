@@ -3,6 +3,7 @@
 @import "./fonts.css";
 @import "./header.css";
 @import "./floating.css";
+@import "./glass.css";
 
 @layer base {
   * {

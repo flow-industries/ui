@@ -152,7 +152,7 @@ function FloatingHeader({
   ...props
 }: FloatingHeaderProps) {
   const header = useRef<HTMLElement | null>(null);
-  useScrollEdge(header, { target: scrollTarget, scroll: true });
+  useScrollEdge(header, scrollTarget);
   const row = useRender({
     render: <header data-slot="floating-header" />,
     ref: ref ? [header, ref] : header,

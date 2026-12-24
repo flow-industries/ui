@@ -128,6 +128,12 @@
   --focus: var(--color-pink);
   --overlay: oklch(0 0 0 / 0.75);
 
+  --glass: color-mix(in oklab, var(--background) 80%, transparent);
+  --glass-highlight: oklch(1 0 0 / 0.7);
+  --glass-edge: oklch(0 0 0 / 0.08);
+  --glass-shadow: oklch(0 0 0 / 0.2);
+  --glass-muted-foreground: oklch(0.44 0 0);
+  --glass-destructive: oklch(0.45 0.17 5);
 }
 
 .dark {
@@ -157,6 +163,12 @@
   --focus: var(--color-pink);
   --overlay: oklch(0 0 0 / 0.5);
 
+  --glass: color-mix(in oklab, var(--background) 80%, transparent);
+  --glass-highlight: oklch(1 0 0 / 0.05);
+  --glass-edge: oklch(1 0 0 / 0.1);
+  --glass-shadow: oklch(0 0 0 / 0.6);
+  --glass-muted-foreground: oklch(0.72 0 0);
+  --glass-destructive: oklch(0.770 0.143 5.0);
 }
 
 /* Increase border radius when corner-shape is supported (superellipse looks better with larger radii).

@@ -512,6 +512,31 @@ function Showcase({
   );
 }
 
+const glassBackdrops = [
+  { name: "black", className: "bg-black" },
+  { name: "white", className: "bg-white" },
+  { name: "color", className: "bg-dark-blue" },
+];
+
+function GlassShowcase() {
+  return (
+    <div className="grid w-full overflow-hidden rounded-xl sm:grid-cols-3">
+      {glassBackdrops.map((backdrop) => (
+        <div key={backdrop.name} className={cn("p-8", backdrop.className)}>
+          <div
+            data-testid={`glass-over-${backdrop.name}`}
+            className="flow-glass rounded-lg p-4 text-sm text-foreground"
+          >
+            <p className="font-medium">Neon Drift</p>
+            <p className="text-muted-foreground">16 players</p>
+            <p className="text-destructive">Leave room</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function AppShellShowcase() {
   const sidebarItems = [
     "Dashboard",
@@ -2930,6 +2955,13 @@ function ComponentsShowcase() {
       {/* Dock */}
       <Section title="Dock" wide>
         <DockShowcase />
+      </Section>
+
+      {/* Glass */}
+      <Section title="Glass" wide>
+        <Preview label="flow-glass over black, white and color: text keeps its contrast on each">
+          <GlassShowcase />
+        </Preview>
       </Section>
 
       {/* Dissolve Filter */}
