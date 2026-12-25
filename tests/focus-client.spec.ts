@@ -7,9 +7,11 @@ import {
   isActiveSessionConflict,
   MEDITATION_SOURCE,
   type StartActionResponse,
+  type StudyCheckInResponse,
 } from "../src/focus/core";
 
 type Answer =
+  | StudyCheckInResponse
   | Partial<StartActionResponse>
   | { error: string; active?: ActiveAction };
 
@@ -66,7 +68,7 @@ test("every method calls its route on the page's own origin", async () => {
   await api.checkIns({ subject: "s", from: "2026-10-01", to: "2026-10-22" });
   await api.setCheckIn("s 1", "2026-10-22", {
     completed: true,
-    expectedRevision: 2,
+    expectedRevision: 0,
   });
   expect(calls.map(({ method, url, body }) => [method, url, body])).toEqual([
     ["GET", "/api/practice/actions", undefined],
@@ -94,9 +96,31 @@ test("every method calls its route on the page's own origin", async () => {
     [
       "PUT",
       "/api/practice/subjects/s%201/check-ins/2026-10-22",
-      { completed: true, expectedRevision: 2 },
+      { completed: true, expectedRevision: 0 },
     ],
   ]);
+});
+
+test("clearing a check-in passes back exactly the revision the account returned", async () => {
+  const day = {
+    subjectId: "piano",
+    date: "2026-10-22",
+    completed: true,
+    revision: "bafyreih75j4kha3okl37ckb5l5zzfj5qd6ftmahcc5qvn27bv3few2hrvu",
+  };
+  const { api, calls } = clientAnswering(200, day);
+  const created = await api.setCheckIn(day.subjectId, day.date, {
+    completed: true,
+    expectedRevision: 0,
+  });
+  await api.setCheckIn(day.subjectId, day.date, {
+    completed: false,
+    expectedRevision: created.revision,
+  });
+  expect(calls[1]?.body).toEqual({
+    completed: false,
+    expectedRevision: day.revision,
+  });
 });
 
 test("a start carries the client's surface and an idempotency key", async () => {
