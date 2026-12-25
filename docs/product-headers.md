@@ -1,8 +1,8 @@
 # Product headers
 
-Standalone Flow apps have no header bar. Their chrome is three islands that float over the content, the top row's two bare and the Dock on glass:
+Standalone Flow apps have no header bar. Their chrome is three islands that float over the content: the top row's two, bare, and the Dock on glass:
 
-- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right. It holds nothing else, not even the page title.
+- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right. The only other thing it may hold is one page toolbar on glass beside the profile, on wide windows, for controls that act on the whole page (search, range, filters). Never the page title.
 - **The Dock:** the app's places, then every main control. A rail at the right edge from 640px, a bar along the bottom below.
 - **Presence:** a ring around the profile avatar, drawn by `ProfilePill`.
 

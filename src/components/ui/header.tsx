@@ -136,9 +136,9 @@ type FloatingHeaderProps = Omit<React.ComponentProps<"header">, "children"> & {
 /**
  * The floating top row every Flow app shares: the brand on the left inset and
  * the profile on the right, both centred 48px from the top, fixed while content
- * scrolls beneath. It holds nothing else. It owns its 96px of room (content
- * starts at `--flow-top-row-height`) and a page-coloured fade that appears once
- * content is under the row. Short windows, large text, forced colours and print
+ * scrolls beneath. It owns its 96px of room (content starts at
+ * `--flow-top-row-height`) and a page-coloured fade that appears once content is
+ * under the row. Short windows, large text, forced colours and print
  * put it back in the page flow.
  */
 function FloatingHeader({

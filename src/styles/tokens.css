@@ -131,7 +131,7 @@
   --glass: color-mix(in oklab, var(--background) 80%, transparent);
   --glass-highlight: oklch(1 0 0 / 0.7);
   --glass-edge: oklch(0 0 0 / 0.08);
-  --glass-shadow: oklch(0 0 0 / 0.2);
+  --glass-shadow: oklch(0 0 0 / 0.1);
   --glass-muted-foreground: oklch(0.44 0 0);
   --glass-destructive: oklch(0.45 0.17 5);
 }
