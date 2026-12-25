@@ -1,8 +1,8 @@
 # Product headers
 
-Standalone Flow apps have no header bar. Their chrome is three bare islands that float over the content:
+Standalone Flow apps have no header bar. Their chrome is three islands that float over the content: the top row's two, bare, and the Dock on glass:
 
-- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right. It holds nothing else, not even the page title.
+- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right. The only other thing it may hold is one page toolbar on glass beside the profile, on wide windows, for controls that act on the whole page (search, range, filters). Never the page title.
 - **The Dock:** the app's places, then every main control. A rail at the right edge from 640px, a bar along the bottom below.
 - **Presence:** a ring around the profile avatar, drawn by `ProfilePill`.
 
@@ -68,9 +68,10 @@ import { Dock } from "@flow-industries/ui/components/dock";
 | Property | Standard |
 | --- | --- |
 | Rail (from 640px) | Right edge, vertically centred, 40px items (44px on coarse pointers) 6px apart; its centre line on the profile avatar's, 48px from the right at 1440px |
-| Bar (below 640px) | Bottom, 12px up plus the bottom safe-area inset, its edges on the side insets; labels under the icons; a page-coloured fade behind it |
+| Bar (below 640px) | Bottom, 12px up plus the bottom safe-area inset, its edges on the side insets; labels under the icons |
+| Surface | `flow-glass`, 4px around the items, with a radius concentric with theirs ([glass](glass.md)). Content scrolls visibly beneath it: there is no fade |
 | Groups | Places (links) first, then controls (buttons, toggles), 24px apart on the rail. Set `group` to override the default (links are places, buttons controls) |
-| Current place | `aria-current="page"`, the `secondary` fill and a foreground icon |
+| Current place | `aria-current="page"`, an 8% foreground fill and a foreground icon |
 | Toggles | `aria-pressed`, a foreground icon and a 4px dot (under the icon on the rail, top-right on the bar); never the current place's fill |
 | Inactive | `--muted-foreground` at full opacity |
 | Labels | On the rail, a solid popover on hover, keyboard focus and long-press (a tap never shows one); on the bar, always visible |

@@ -20,14 +20,14 @@ function pageBackground(from: Element): string | null {
 }
 
 /**
- * Paints `edge` with the page's actual background as `--flow-fade-color` and,
- * with `scroll`, sets `data-scrolled` on it once content has scrolled under it.
+ * Paints `edge` with the page's actual background as `--flow-fade-color` and
+ * sets `data-scrolled` on it once content has scrolled under it.
  * The colour is read from the page, not a token, because an app or framework
  * can paint a background of its own; it is re-read when the theme changes.
  */
 function useScrollEdge(
   edge: React.RefObject<HTMLElement | null>,
-  { target, scroll }: { target?: ScrollTarget; scroll: boolean },
+  target?: ScrollTarget,
 ) {
   useEffect(() => {
     const element = edge.current;
@@ -65,10 +65,8 @@ function useScrollEdge(
     document.addEventListener("transitionend", settle);
 
     const source = scroller ?? window;
-    if (scroll) {
-      sync();
-      source.addEventListener("scroll", sync, { passive: true });
-    }
+    sync();
+    source.addEventListener("scroll", sync, { passive: true });
 
     return () => {
       themeObserver.disconnect();
@@ -77,7 +75,7 @@ function useScrollEdge(
       source.removeEventListener("scroll", sync);
       element.removeAttribute("data-scrolled");
     };
-  }, [edge, target, scroll]);
+  }, [edge, target]);
 }
 
 export { type ScrollTarget, useScrollEdge };

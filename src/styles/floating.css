@@ -33,7 +33,7 @@
     --flow-top-row-height: calc(6rem + env(safe-area-inset-top, 0px));
     /* The scroll-edge fade's full height, and the page's scroll-padding-top. */
     --flow-top-row-fade-height: calc(6.5rem + env(safe-area-inset-top, 0px));
-    /* Room content keeps clear of the desktop rail (inline end) and the phone bar plus its fade (block end). */
+    /* Room content keeps clear of the desktop rail (inline end) and the phone bar (block end). */
     --flow-dock-rail-room: 5rem;
     --flow-dock-bar-room: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   }
@@ -162,15 +162,16 @@
 
   [data-slot="dock"] {
     --flow-dock-item: 2.5rem;
+    --flow-dock-padding: 0.25rem;
     /* The rail's centre line is the profile avatar's: the inset, the ring's 4px and half of the
-       24px avatar, less half an item. A left rail centres on the logo mark instead. */
+       24px avatar, less half an item and the glass's padding. A left rail centres on the logo mark instead. */
     --flow-dock-rail-right: calc(
       var(--flow-top-row-inset) + env(safe-area-inset-right, 0px) + 4px + 0.75rem -
-        var(--flow-dock-item) / 2
+        var(--flow-dock-item) / 2 - var(--flow-dock-padding)
     );
     --flow-dock-rail-left: calc(
       var(--flow-top-row-inset) + env(safe-area-inset-left, 0px) + 0.625rem -
-        var(--flow-dock-item) / 2
+        var(--flow-dock-item) / 2 - var(--flow-dock-padding)
     );
     --flow-dock-bar-left: calc(
       var(--flow-top-row-inset) + env(safe-area-inset-left, 0px)
@@ -185,14 +186,6 @@
     [data-slot="dock"] {
       --flow-dock-item: 2.75rem;
     }
-  }
-
-  [data-slot="dock-fade"] {
-    background: linear-gradient(
-      to top,
-      var(--flow-fade-color, var(--background)) 58%,
-      transparent
-    );
   }
 }
 
@@ -243,7 +236,7 @@
             [contenteditable]:not([contenteditable="false"])
           ):focus
       )
-      :is([data-slot="dock"], [data-slot="dock-fade"]) {
+      [data-slot="dock"] {
       @variant dock-bar {
         display: none;
       }
