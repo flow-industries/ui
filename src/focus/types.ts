@@ -139,11 +139,13 @@ export interface StudyCatalog {
 }
 
 export type StudyTrackingMode = "duration" | "check-in";
+export type StudyVisibility = "public" | "private";
 
 /** `field` is a catalog field slug, a bare category slug, or null for a subject
  * the catalog has no home for. `name` is the person's own words for it. */
 export interface StudySubject {
   trackingMode?: StudyTrackingMode | undefined;
+  visibility?: StudyVisibility | undefined;
   id: string;
   field: string | null;
   name: string;
@@ -159,6 +161,9 @@ export interface ListStudySubjectsOptions {
 
 export interface StudySubjectList {
   trackingModes?: StudyTrackingMode[] | undefined;
+  supportsPrivate?: boolean | undefined;
+  meditationVisibility?: StudyVisibility | undefined;
+  pendingSessions?: number | undefined;
   subjects: StudySubject[];
 }
 
@@ -168,12 +173,14 @@ export interface StudySubjectResponse {
 
 /** `name` defaults to the field's label. */
 export interface CreateStudySubjectInput {
+  visibility?: StudyVisibility | undefined;
   trackingMode?: StudyTrackingMode | undefined;
   field?: string | null | undefined;
   name?: string | undefined;
 }
 
 export interface UpdateStudySubjectInput {
+  visibility?: StudyVisibility | undefined;
   trackingMode?: StudyTrackingMode | undefined;
   name?: string | undefined;
   field?: string | null | undefined;
@@ -229,7 +236,12 @@ export interface StudySessionEntry {
   focusedSeconds: number;
   /** Null when the grant is not known yet. */
   xpGranted: number | null;
-  surface: ActionSurface;
+  surface: ActionSurface | null;
+  note?: string | undefined;
+  timed?: boolean | undefined;
+  pending?: boolean | undefined;
+  excludedFromTotals?: boolean | undefined;
+  revision?: string | undefined;
 }
 
 /** Newest first; `nextBefore` is null on the last page. */
@@ -238,10 +250,13 @@ export interface StudySessionPage {
   nextBefore: string | null;
 }
 
+/** The record's CID, or zero when the day has no record. */
+export type StudyCheckInRevision = string | 0;
+
 export interface StudyCheckInDay {
   date: string;
   completed: boolean;
-  revision: number;
+  revision: StudyCheckInRevision;
 }
 
 export interface ListStudyCheckInsOptions {
@@ -259,7 +274,7 @@ export interface StudyCheckInHistory {
 
 export interface SetStudyCheckInInput {
   completed: boolean;
-  expectedRevision: number;
+  expectedRevision: StudyCheckInRevision;
 }
 
 export interface StudyCheckInResponse extends StudyCheckInDay {
