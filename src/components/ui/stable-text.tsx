@@ -19,7 +19,10 @@ function StableText({
   return (
     <span
       data-slot="stable-text"
-      className={cn("inline-grid whitespace-nowrap *:col-start-1", className)}
+      className={cn(
+        "inline-grid text-start whitespace-nowrap *:col-start-1",
+        className,
+      )}
       {...props}
     >
       <span className="row-start-1">{children}</span>

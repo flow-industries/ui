@@ -56,6 +56,14 @@ for (const [width, height] of [
     }
     await page.evaluate(() => document.fonts.ready);
     const before = await places(page);
+    const label = page.locator('[data-slot="stable-text"] > :first-child');
+    const labelStart = () =>
+      label.evaluate((text) => {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        return range.getBoundingClientRect().x;
+      });
+    const start = await labelStart();
     expect(before).toHaveLength(7);
 
     for (const option of ["Last three months", "Last hour", "Today"]) {
@@ -66,6 +74,7 @@ for (const [width, height] of [
       await expect(range).toContainText(option);
       await expect(page.getByRole("listbox")).toBeHidden();
       expect(await places(page), option).toEqual(before);
+      expect(await labelStart(), `where "${option}" starts`).toBe(start);
     }
 
     const filters = page.getByRole("button", { name: /^Filters/ });
