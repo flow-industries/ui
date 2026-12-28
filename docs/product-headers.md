@@ -54,11 +54,11 @@ Pass the element (from a callback ref, as above) when the scroller can mount aft
 ## The page toolbar
 
 ```tsx
-import { PageToolbar, PageToolbarButton, PageToolbarSearch, pageToolbarItemClassName } from "@flow-industries/ui/components/page-toolbar";
+import { PageToolbar, PageToolbarButton, PageToolbarSearch, PageToolbarSelect } from "@flow-industries/ui/components/page-toolbar";
 
 <PageToolbar label="Find requests">
   <PageToolbarSearch aria-label="Search requests" placeholder="Search" value={query} onChange={…} />
-  <Select …><SelectTrigger aria-label="Time range" className={pageToolbarItemClassName}>…</SelectTrigger>…</Select>
+  <PageToolbarSelect label="Time range" options={RANGES} value={range} onValueChange={setRange} />
   <PageToolbarButton aria-label="Errors only" aria-pressed={errorsOnly} onClick={…}><CircleAlert /></PageToolbarButton>
 </PageToolbar>
 ```
@@ -72,6 +72,17 @@ import { PageToolbar, PageToolbarButton, PageToolbarSearch, pageToolbarItemClass
 | Placement | Rendered by the page, first in its content, never by the shell. No ancestor may have a transform, filter or containment |
 | Opened item | The same island, changed: the way back ("All requests"), then what acts on the item. The page's title stays in the content |
 | Icon-only controls | An `aria-label`, and a `Tooltip` |
+| Other triggers | Give `PopoverTrigger` and the like `pageToolbarItemClassName` |
+
+**Its size never depends on what its controls are set to.** The bar is centred, so one control a pixel wider moves all of them.
+
+- **A current value:** `PageToolbarSelect` is as wide as its longest option. For any other changing label, wrap it in `StableText` with every text it can show.
+- **A number:** `PageToolbarCount` sits on the corner of the icon and takes no room.
+- **A control that isn't available:** disable it; don't remove it.
+- **Results still loading:** keep the controls in place and put the progress in the content.
+- **Page scrollbar:** `base.css` reserves its gutter whenever the top row is present, so a filter that shortens the page doesn't move the bar.
+
+Only going somewhere else, such as opening an item, may change which controls are in it.
 
 ## Page width
 

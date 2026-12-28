@@ -4,10 +4,12 @@ import { Search } from "lucide-react";
 import type * as React from "react";
 
 import { cn } from "../../utils/cn";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "./select";
+import { StableText } from "./stable-text";
 
 /** A control on the page toolbar. Pass it to a trigger that brings its own element, like `SelectTrigger`. */
 const pageToolbarItemClassName =
-  "inline-flex h-9 w-auto min-w-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-[length:var(--border-width-focus)] border-transparent bg-transparent px-2 text-sm font-medium text-foreground outline-none transition-[color,background-color,border-color] hover:bg-foreground/6 focus-visible:border-focus disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-foreground/8 aria-pressed:bg-foreground/8 pointer-coarse:h-11 pointer-coarse:min-w-11 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5";
+  "relative inline-flex h-9 w-auto min-w-9 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border-[length:var(--border-width-focus)] border-transparent bg-transparent px-2 text-sm font-medium text-foreground outline-none transition-[color,background-color,border-color] hover:bg-foreground/6 focus-visible:border-focus disabled:pointer-events-none disabled:opacity-50 aria-expanded:bg-foreground/8 aria-pressed:bg-foreground/8 pointer-coarse:h-11 pointer-coarse:min-w-11 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5";
 
 /**
  * The page's own controls on one piece of glass: search, range, filters, or the way back
@@ -15,6 +17,9 @@ const pageToolbarItemClassName =
  * and the profile; below that it is a full-width bar where it is rendered, so put it first
  * in the page. Render it from the page, not the shell, and not inside an ancestor with a
  * transform, filter or containment: the floating bar would be placed on that box.
+ *
+ * Its size must not depend on what its controls are set to: use `PageToolbarSelect` for a
+ * current value, `PageToolbarCount` for a number, and disable a control rather than hide it.
  */
 function PageToolbar({
   label,
@@ -62,6 +67,68 @@ function PageToolbarButton({
   );
 }
 
+/** A choice that shows its current value, as wide as its longest option whatever is chosen. */
+function PageToolbarSelect<Value extends string>({
+  label,
+  options,
+  value,
+  onValueChange,
+  className,
+}: {
+  /** What is being chosen, for assistive technology: "Time range". */
+  label: string;
+  options: readonly {
+    value: Value;
+    label: string;
+    icon?: React.ReactNode;
+  }[];
+  value: Value;
+  onValueChange: (value: Value) => void;
+  className?: string;
+}) {
+  return (
+    <Select<Value>
+      value={value}
+      onValueChange={(next) => next !== null && onValueChange(next)}
+    >
+      <SelectTrigger
+        aria-label={label}
+        className={cn(pageToolbarItemClassName, className)}
+      >
+        <StableText options={options.map((option) => option.label)}>
+          {options.find((option) => option.value === value)?.label}
+        </StableText>
+      </SelectTrigger>
+      <SelectContent
+        alignItemWithTrigger={false}
+        sideOffset={12}
+        className="w-max"
+      >
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.icon}
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** How many are set, on the corner of an icon control, where it takes no room. Zero shows nothing. */
+function PageToolbarCount({ count, label }: { count: number; label: string }) {
+  if (count === 0) return null;
+  return (
+    <span
+      data-slot="page-toolbar-count"
+      className="absolute -top-0.5 -right-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-foreground px-0.5 text-[0.625rem] leading-none font-medium tabular-nums text-background"
+    >
+      <span aria-hidden="true">{count > 9 ? "9+" : count}</span>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
+
 /** The search field. It takes the room the other controls leave; wrap it in a `form` to submit on Enter. */
 function PageToolbarSearch({
   className,
@@ -95,6 +162,8 @@ function PageToolbarSearch({
 export {
   PageToolbar,
   PageToolbarButton,
+  PageToolbarCount,
   PageToolbarSearch,
+  PageToolbarSelect,
   pageToolbarItemClassName,
 };

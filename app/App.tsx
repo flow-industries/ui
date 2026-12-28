@@ -250,7 +250,7 @@ import {
   PageToolbar,
   PageToolbarButton,
   PageToolbarSearch,
-  pageToolbarItemClassName,
+  PageToolbarSelect,
 } from "../src/components/ui/page-toolbar";
 import {
   Pagination,
@@ -3092,8 +3092,14 @@ function ComponentsShowcase() {
 const chromeFrameClassName =
   "relative h-80 overflow-hidden rounded-xl border-[length:var(--border-width)] border-secondary bg-background [contain:layout]";
 
+const messageRanges = ["Today", "Last hour", "Last three months"].map(
+  (label) => ({ value: label, label }),
+);
+
 function FloatingHeaderShowcase() {
   const [signedIn, setSignedIn] = useState(true);
+  const [range, setRange] = useState("Last hour");
+  const [unread, setUnread] = useState(false);
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
 
   return (
@@ -3140,19 +3146,17 @@ function FloatingHeaderShowcase() {
               placeholder="Search"
               containerClassName="lg:w-36"
             />
-            <Select defaultValue="Last hour">
-              <SelectTrigger
-                aria-label="Time range"
-                className={pageToolbarItemClassName}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Last hour">Last hour</SelectItem>
-                <SelectItem value="Last day">Last day</SelectItem>
-              </SelectContent>
-            </Select>
-            <PageToolbarButton aria-label="Only unread" aria-pressed={false}>
+            <PageToolbarSelect
+              label="Time range"
+              options={messageRanges}
+              value={range}
+              onValueChange={setRange}
+            />
+            <PageToolbarButton
+              aria-label="Only unread"
+              aria-pressed={unread}
+              onClick={() => setUnread(!unread)}
+            >
               <Mail aria-hidden="true" />
             </PageToolbarButton>
           </PageToolbar>

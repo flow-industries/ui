@@ -55,6 +55,9 @@
 
   html:has(.flow-top-row) {
     scroll-padding-top: var(--flow-top-row-fade-height);
+    /* Where scrollbars take room, a page that grows or shrinks past one screen would
+       otherwise move everything that is centred or on the right. */
+    scrollbar-gutter: stable;
   }
 }
 
@@ -175,7 +178,7 @@
 
     .flow-page-toolbar > * {
       width: auto;
-      max-width: calc(100vw - 2 * (var(--flow-top-row-inset) + 15rem));
+      max-width: calc(100% - 2 * (var(--flow-top-row-inset) + 15rem));
       pointer-events: auto;
     }
 
