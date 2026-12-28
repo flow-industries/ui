@@ -5,5 +5,10 @@
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true
   },
-  "include": ["src/loaders", "src/focus", "tests/loaders.types.ts"]
+  "include": [
+    "src/loaders",
+    "src/focus",
+    "src/ink-underline",
+    "tests/loaders.types.ts"
+  ]
 }

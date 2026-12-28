@@ -1,0 +1,20 @@
+/* The line drawn by InkUnderline. On paper and in forced colours the browser's own returns. */
+@media screen and (forced-colors: none) {
+  @layer base {
+    [data-ink-underline] {
+      position: relative;
+      text-decoration-line: none !important;
+    }
+    [data-ink-underline]::before {
+      content: "";
+      position: absolute;
+      left: var(--ink-underline-left);
+      top: var(--ink-underline-top);
+      width: var(--ink-underline-width);
+      height: var(--ink-underline-height);
+      background: var(--ink-underline-color);
+      clip-path: var(--ink-underline-path);
+      pointer-events: none;
+    }
+  }
+}
