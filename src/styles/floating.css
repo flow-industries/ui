@@ -1,4 +1,4 @@
-/* Floating chrome: the top row (FloatingHeader) and the Dock. */
+/* Floating chrome: the top row (FloatingHeader), the page toolbar and the Dock. */
 
 /* The dock switches between a right-edge rail and a phone bottom bar at 40rem.
    `layout="rail"` or `layout="bar"` pins one of them. */
@@ -147,6 +147,50 @@
 
   .flow-top-row[data-scrolled] > .flow-top-row-fade {
     opacity: 1;
+  }
+
+  .flow-page-toolbar {
+    display: flex;
+    padding-bottom: 1.25rem;
+  }
+
+  .flow-page-toolbar > * {
+    width: 100%;
+  }
+
+  /* Centred on the window, so it never moves with the length of a name. It leaves both sides
+     15rem, and the profile is capped a rem short of that, so the two never touch. */
+  @media (width >= 64rem) and (height >= 32rem) and (forced-colors: none) {
+    .flow-page-toolbar {
+      position: fixed;
+      inset-inline: 0;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 41;
+      align-items: center;
+      justify-content: center;
+      height: 6rem;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .flow-page-toolbar > * {
+      width: auto;
+      max-width: calc(100vw - 2 * (var(--flow-top-row-inset) + 15rem));
+      pointer-events: auto;
+    }
+
+    html:has(.flow-page-toolbar)
+      .flow-top-row
+      > [data-slot="floating-header-end"] {
+      flex: 0 1 14.5rem;
+      margin-inline-start: auto;
+    }
+  }
+
+  @media print {
+    .flow-page-toolbar {
+      display: none;
+    }
   }
 
   @media (height < 32rem), (forced-colors: active), print {

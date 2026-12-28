@@ -35,6 +35,7 @@ export * from "./label";
 export * from "./menubar";
 export * from "./nav-list";
 export * from "./navigation-menu";
+export * from "./page-toolbar";
 export * from "./pagination";
 export * from "./popover";
 export * from "./presence-indicator";

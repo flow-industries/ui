@@ -126,3 +126,75 @@ for (const status of [true, false]) {
     if (!status) expect(statusRequests).toEqual([]);
   });
 }
+
+const TOOLBARS = ["Last hour", "Last hour,Errors only,All apps,More filters"];
+
+for (const [width, height] of [
+  [1024, 768],
+  [1440, 900],
+  [390, 844],
+  [1200, 480],
+] as const) {
+  for (const controls of TOOLBARS) {
+    test(`page toolbar with ${controls} at ${width}x${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.route(
+        (url) => url.pathname === "/floating-header-fixture",
+        (route) => route.fulfill({ contentType: "text/html", body: html }),
+      );
+      await page.route("**/floating-header-fixture.js", (route) =>
+        route.fulfill({ contentType: "text/javascript", body: script }),
+      );
+      await page.goto(
+        `/floating-header-fixture?${new URLSearchParams({ brand: "Industries", user: LONG_NAME, toolbar: controls })}`,
+      );
+      const toolbar = page.getByRole("group", { name: "Find requests" });
+      await expect(toolbar).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({
+        path: test.info().outputPath(`toolbar-${width}.png`),
+      });
+
+      const box = await page.evaluate(() => {
+        const rect = (selector: string) => {
+          const found = document.querySelector(selector);
+          if (!found) throw new Error(`missing ${selector}`);
+          return found.getBoundingClientRect();
+        };
+        const bar = rect('[data-slot="page-toolbar"]');
+        const last = rect('[data-slot="page-toolbar"] > :last-child');
+        return {
+          left: bar.left,
+          right: bar.right,
+          centreX: bar.x + bar.width / 2,
+          centreY: bar.y + bar.height / 2,
+          bottom: bar.bottom,
+          lastRight: last.right,
+          brandRight: rect('[data-slot="header-brand"]').right,
+          profileLeft: rect('[data-slot="floating-header-end"] > *').left,
+          rowBottom: rect(".flow-top-row").bottom,
+          contentTop: rect("#content").top,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      });
+
+      expect(box.overflow).toBe(0);
+      if (width >= 1024 && height >= 512) {
+        expect(box.centreX).toBeCloseTo(width / 2, 0);
+        expect(box.centreY).toBeCloseTo(48, 0);
+        expect(box.left).toBeGreaterThanOrEqual(box.brandRight + 8);
+        expect(box.right).toBeLessThanOrEqual(box.profileLeft - 8);
+        expect(box.lastRight).toBeLessThanOrEqual(box.right);
+        // As wide as its controls, not as wide as it may be.
+        if (width === 1440) expect(box.right - box.left).toBeLessThan(640);
+      } else {
+        expect(box.left).toBe(16);
+        expect(box.right).toBe(width - 16);
+        expect(box.centreY).toBeGreaterThan(box.rowBottom);
+        expect(box.contentTop).toBeGreaterThan(box.bottom);
+      }
+    });
+  }
+}

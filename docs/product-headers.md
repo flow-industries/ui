@@ -1,8 +1,9 @@
 # Product headers
 
-Standalone Flow apps have no header bar. Their chrome is three islands that float over the content: the top row's two, bare, and the Dock on glass:
+Standalone Flow apps have no header bar. Their chrome floats over the content: the brand and the profile, bare, in the corners of the top row; the page's own controls on glass between them; and the Dock on glass:
 
-- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right. The only other thing it may hold is one page toolbar on glass beside the profile, on wide windows, for controls that act on the whole page (search, range, filters). Never the page title.
+- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right.
+- **The page toolbar:** `PageToolbar`, one island centred in the top row, for controls that act on the whole page (search, range, filters). It changes with the page; the brand, the profile and the Dock don't. Never the page title.
 - **The Dock:** the app's places, then every main control. A rail at the right edge from 640px, a bar along the bottom below.
 - **Presence:** a ring around the profile avatar, drawn by `ProfilePill`.
 
@@ -49,6 +50,35 @@ Pass the element (from a callback ref, as above) when the scroller can mount aft
 **Placement.** `containerClassName` styles the spacer that holds the row's place: give it the old header's grid area in a grid layout, or it jumps. If the page already left room for a fixed header, pass `spacer={false}` instead of adding a second 96px. Anything that sized itself from the old header's live height reads `--flow-top-row-height` instead.
 
 **Fallbacks.** The row returns to the page flow for short windows (under 32rem tall, which also covers 200% zoom and large default text), forced colours and print. The fade goes, and `--flow-top-row-height` and `--flow-top-row-fade-height` become 0px, so inner-scroller padding collapses with them.
+
+## The page toolbar
+
+```tsx
+import { PageToolbar, PageToolbarButton, PageToolbarSearch, pageToolbarItemClassName } from "@flow-industries/ui/components/page-toolbar";
+
+<PageToolbar label="Find requests">
+  <PageToolbarSearch aria-label="Search requests" placeholder="Search" value={query} onChange={…} />
+  <Select …><SelectTrigger aria-label="Time range" className={pageToolbarItemClassName}>…</SelectTrigger>…</Select>
+  <PageToolbarButton aria-label="Errors only" aria-pressed={errorsOnly} onClick={…}><CircleAlert /></PageToolbarButton>
+</PageToolbar>
+```
+
+| Property | Standard |
+| --- | --- |
+| Wide windows (from 1024px) | Centred on the window, not on the space the corners leave, so it holds its place whatever the name's length. 44px of `flow-glass`, its centre 48px from the top |
+| Room | It keeps 240px plus the inset clear on both sides, and the profile name truncates before it reaches the glass. Past that the search field gives way first |
+| Narrow windows | A full-width bar in the page flow, below the top row. It wraps rather than overflowing: keep the search and one or two controls, and fold the rest |
+| Short windows and forced colours | In the page flow, like the top row. Hidden in print |
+| Placement | Rendered by the page, first in its content, never by the shell. No ancestor may have a transform, filter or containment |
+| Opened item | The same island, changed: the way back ("All requests"), then what acts on the item. The page's title stays in the content |
+| Icon-only controls | An `aria-label`, and a `Tooltip` |
+
+## Page width
+
+- **Pages people scan** (tables, logs, canvases) run the full width, from the brand's left edge to the Dock's room. Spend the width on something that answers a question, not on wider gaps.
+- **Pages people read or act on** are one column of at most 72rem, centred under the toolbar.
+
+Text and rows start from the left in both.
 
 ## The Dock
 

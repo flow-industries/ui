@@ -247,6 +247,12 @@ import {
   NavigationMenuList,
 } from "../src/components/ui/navigation-menu";
 import {
+  PageToolbar,
+  PageToolbarButton,
+  PageToolbarSearch,
+  pageToolbarItemClassName,
+} from "../src/components/ui/page-toolbar";
+import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -3128,10 +3134,33 @@ function FloatingHeaderShowcase() {
           aria-label="Scrolling content"
           className="h-full space-y-4 overflow-y-auto rounded-[inherit] border-[length:var(--border-width)] border-transparent px-8 pt-(--flow-top-row-height) pb-8 outline-none focus-visible:border-focus"
         >
+          <PageToolbar label="Messages">
+            <PageToolbarSearch
+              aria-label="Search messages"
+              placeholder="Search"
+              containerClassName="lg:w-36"
+            />
+            <Select defaultValue="Last hour">
+              <SelectTrigger
+                aria-label="Time range"
+                className={pageToolbarItemClassName}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Last hour">Last hour</SelectItem>
+                <SelectItem value="Last day">Last day</SelectItem>
+              </SelectContent>
+            </Select>
+            <PageToolbarButton aria-label="Only unread" aria-pressed={false}>
+              <Mail aria-hidden="true" />
+            </PageToolbarButton>
+          </PageToolbar>
           {[
             "This box scrolls on its own, under the row: the header has no spacer and follows it with scrollTarget.",
             "Scroll it, and a page-coloured fade appears behind the logo and the profile once content is under them.",
             "The fade is solid to 80px, then ramps to 104px, and spans the full width.",
+            "The page toolbar floats between them, centred on the window; on a narrow window it is a bar at the top of the page.",
             "The brand's mark sits on the left inset; the profile ring's outer edge on the right.",
             "Both are centred 48px from the top whether signed in or out.",
             "Content starts at --flow-top-row-height, 96px.",
