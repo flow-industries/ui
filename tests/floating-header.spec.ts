@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { HIDDEN_SCROLLBAR_CSS } from "./showcase";
 
 const script = execFileSync(
   "bun",
@@ -10,7 +11,7 @@ const script = execFileSync(
 const css = readFileSync("dist/index.html", "utf8").match(
   /href="([^"]+\.css)"/,
 )?.[1];
-const html = `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${css}"><div id="root"></div><script type="module" src="/floating-header-fixture.js"></script>`;
+const html = `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="${css}"><style>${HIDDEN_SCROLLBAR_CSS}</style><div id="root"></div><script type="module" src="/floating-header-fixture.js"></script>`;
 
 const LONG_NAME = "averyverylongusernameindeed";
 
