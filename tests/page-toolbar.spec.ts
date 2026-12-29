@@ -124,6 +124,10 @@ test("the chosen option looks as it does in the menu, and lines up with it", asy
     const option = page.getByRole("option", { name });
     await expect(option).toHaveAttribute("aria-selected", "true");
     await expect(option).toBeInViewport();
+    // The menu grows as it opens.
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().map(({ finished }) => finished)),
+    );
     const [inMenu, chosen] = [await look(option), await look(range)];
     expect(inMenu.drawing).toBe(chosen.drawing);
     expect(inMenu.width).toBe(chosen.width);
