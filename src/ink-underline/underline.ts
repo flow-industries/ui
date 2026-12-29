@@ -13,6 +13,8 @@ export interface InkUnderlineOptions {
 
 interface Line {
   link: HTMLElement;
+  /** The box whose lines the link is on, once it has been measured. */
+  host: HTMLElement | null;
   near: boolean;
   drawing: Drawing | null;
   ink: InkCache;
@@ -115,7 +117,6 @@ export function inkUnderline(
   const lines = new Map<Element, Line>();
   const stale = new Set<Line>();
   const fading = new Set<Line>();
-  const hosts = new WeakSet<Element>();
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   const listening = new AbortController();
   let frame = 0;
@@ -127,22 +128,34 @@ export function inkUnderline(
     stale.add(line);
     schedule();
   };
-  const refreshAll = () => {
-    for (const line of lines.values()) stale.add(line);
-    schedule();
+  const refreshWhere = (affected: (line: Line) => boolean) => {
+    let any = false;
+    for (const line of lines.values()) {
+      if (!affected(line)) continue;
+      stale.add(line);
+      any = true;
+    }
+    if (any) schedule();
   };
+  const refreshAll = () => refreshWhere(() => true);
 
-  const proximity = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        const line = lines.get(target);
-        if (line) line.near = isIntersecting;
-      }
-      schedule();
-    },
-    { rootMargin: "100% 0px" },
-  );
-  const size = new ResizeObserver(refreshAll);
+  // Links inside a scroller of its own are only near with a scroll margin.
+  const margin = "100% 0px";
+  const nearby: IntersectionObserverInit & { scrollMargin: string } = {
+    rootMargin: margin,
+    scrollMargin: margin,
+  };
+  const proximity = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const line = lines.get(target);
+      if (line) line.near = isIntersecting;
+    }
+    schedule();
+  }, nearby);
+  const size = new ResizeObserver((entries) => {
+    const resized = new Set<Element>(entries.map((entry) => entry.target));
+    refreshWhere(({ host }) => host !== null && resized.has(host));
+  });
 
   const find = () => {
     const found = new Set<Element>(root.querySelectorAll(of));
@@ -159,6 +172,7 @@ export function inkUnderline(
       if (lines.has(link) || !(link instanceof HTMLElement)) continue;
       const line: Line = {
         link,
+        host: null,
         near: false,
         drawing: null,
         ink: new Map(),
@@ -170,11 +184,19 @@ export function inkUnderline(
     }
   };
 
+  /**
+   * A line is drawn from its link's own corner, so only its host's contents can
+   * change it. What happens elsewhere can resize the host, which `size` sees.
+   */
+  const reaches = ({ type, target }: MutationRecord, line: Line) =>
+    line.host?.contains(target) ||
+    (type === "attributes" && target.contains(line.link));
   const content = new MutationObserver((records) => changed(records));
   const changed = (records: MutationRecord[]) => {
     if (records.length === 0) return;
     if (records.some((record) => record.type !== "characterData")) find();
-    refreshAll();
+    refreshWhere((line) => records.some((record) => reaches(record, line)));
+    if (stale.size > 0) schedule();
   };
   /** Changes made in `work` are the line's own, and no reason to look again. */
   const unobserved = (work: () => void) => {
@@ -195,8 +217,8 @@ export function inkUnderline(
       host: hostOf(line.link),
     }));
     for (const { line, laidOut, host } of results) {
-      if (!hosts.has(host)) {
-        hosts.add(host);
+      if (line.host !== host) {
+        line.host = host;
         size.observe(host);
       }
       const fresh = line.drawing === null;
@@ -321,7 +343,10 @@ export function inkUnderline(
       if (line && fading.delete(line)) refresh(line);
       return;
     }
-    if (target.contains(root) || root.contains(target)) refreshAll();
+    refreshWhere(
+      ({ link, host }) =>
+        target.contains(link) || host?.contains(target) === true,
+    );
   };
   for (const type of ["transitionend", "transitioncancel", "animationend"]) {
     document.addEventListener(type, settle, options);
@@ -349,7 +374,6 @@ export function inkUnderline(
     childList: true,
     subtree: true,
   });
-  size.observe(root);
   find();
 
   return () => {
