@@ -248,6 +248,12 @@ import {
   NavigationMenuList,
 } from "../src/components/ui/navigation-menu";
 import {
+  PageToolbar,
+  PageToolbarButton,
+  PageToolbarSearch,
+  PageToolbarSelect,
+} from "../src/components/ui/page-toolbar";
+import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -571,6 +577,31 @@ function Showcase({
   );
 }
 
+const glassBackdrops = [
+  { name: "black", className: "bg-black" },
+  { name: "white", className: "bg-white" },
+  { name: "color", className: "bg-dark-blue" },
+];
+
+function GlassShowcase() {
+  return (
+    <div className="grid w-full overflow-hidden rounded-xl sm:grid-cols-3">
+      {glassBackdrops.map((backdrop) => (
+        <div key={backdrop.name} className={cn("p-8", backdrop.className)}>
+          <div
+            data-testid={`glass-over-${backdrop.name}`}
+            className="flow-glass rounded-lg p-4 text-sm text-foreground"
+          >
+            <p className="font-medium">Neon Drift</p>
+            <p className="text-muted-foreground">16 players</p>
+            <p className="text-destructive">Leave room</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function AppShellShowcase() {
   const sidebarItems = [
     "Dashboard",
@@ -771,18 +802,18 @@ function AccountSettingsShowcase() {
 
             <TabsContent value="profile" className="pt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="settings-name">Display Name</Label>
+                <Field>
+                  <FieldLabel htmlFor="settings-name">Display Name</FieldLabel>
                   <Input id="settings-name" placeholder="John Doe" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="settings-email">Email</Label>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="settings-email">Email</FieldLabel>
                   <Input
                     id="settings-email"
                     type="email"
                     placeholder="john@example.com"
                   />
-                </div>
+                </Field>
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="settings-bio">Bio</Label>
                   <Textarea
@@ -790,10 +821,10 @@ function AccountSettingsShowcase() {
                     placeholder="Tell us about yourself..."
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label>Timezone</Label>
+                <Field>
+                  <FieldLabel htmlFor="settings-timezone">Timezone</FieldLabel>
                   <Select>
-                    <SelectTrigger aria-label="Timezone">
+                    <SelectTrigger id="settings-timezone">
                       <SelectValue placeholder="Select timezone" />
                     </SelectTrigger>
                     <SelectContent>
@@ -803,16 +834,16 @@ function AccountSettingsShowcase() {
                       <SelectItem value="utc+1">UTC+1</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Language</Label>
-                  <NativeSelect aria-label="Language">
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="settings-language">Language</FieldLabel>
+                  <NativeSelect id="settings-language">
                     <NativeSelectOption value="en">English</NativeSelectOption>
                     <NativeSelectOption value="es">Spanish</NativeSelectOption>
                     <NativeSelectOption value="fr">French</NativeSelectOption>
                     <NativeSelectOption value="de">German</NativeSelectOption>
                   </NativeSelect>
-                </div>
+                </Field>
               </div>
               <div className="flex justify-end gap-2 mt-6">
                 <ButtonGroup>
@@ -939,18 +970,18 @@ function TeamMembersShowcase() {
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="add-name">Name</Label>
+              <Field>
+                <FieldLabel htmlFor="add-name">Name</FieldLabel>
                 <Input id="add-name" placeholder="Full name" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="add-email">Email</Label>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="add-email">Email</FieldLabel>
                 <Input
                   id="add-email"
                   type="email"
                   placeholder="email@example.com"
                 />
-              </div>
+              </Field>
             </div>
             <DialogFooter>
               <DialogClose render={<Button variant="outline" />}>
@@ -1042,14 +1073,18 @@ function TeamMembersShowcase() {
                               </DialogDescription>
                             </DialogHeader>
                             <div className="space-y-4 py-4">
-                              <div className="space-y-2">
-                                <Label>Name</Label>
-                                <Input defaultValue={m.name} />
-                              </div>
-                              <div className="space-y-2">
-                                <Label>Email</Label>
-                                <Input defaultValue={m.email} />
-                              </div>
+                              <Field>
+                                <FieldLabel htmlFor="edit-name">
+                                  Name
+                                </FieldLabel>
+                                <Input id="edit-name" defaultValue={m.name} />
+                              </Field>
+                              <Field>
+                                <FieldLabel htmlFor="edit-email">
+                                  Email
+                                </FieldLabel>
+                                <Input id="edit-email" defaultValue={m.email} />
+                              </Field>
                             </div>
                             <DialogFooter>
                               <DialogClose
@@ -1418,21 +1453,21 @@ function InboxShowcase() {
                 </DrawerDescription>
               </DrawerHeader>
               <div className="p-4 space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="compose-to">To</Label>
+                <Field>
+                  <FieldLabel htmlFor="compose-to">To</FieldLabel>
                   <Input id="compose-to" placeholder="recipient@example.com" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="compose-msg">Message</Label>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="compose-msg">Message</FieldLabel>
                   <Textarea
                     id="compose-msg"
                     placeholder="Write your message..."
                   />
-                </div>
-                <div className="space-y-2">
-                  <Label>Priority</Label>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="compose-priority">Priority</FieldLabel>
                   <Select>
-                    <SelectTrigger aria-label="Priority">
+                    <SelectTrigger id="compose-priority">
                       <SelectValue placeholder="Select priority" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1442,7 +1477,7 @@ function InboxShowcase() {
                       <SelectItem value="urgent">Urgent</SelectItem>
                     </SelectContent>
                   </Select>
-                </div>
+                </Field>
                 <Button
                   className="w-full"
                   onClick={() => toast.success("Message sent")}
@@ -1693,14 +1728,14 @@ function ComponentsShowcase() {
       {/* Input */}
       <Section title="Input" wide>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
-          <div className="space-y-2">
-            <Label htmlFor="demo-email">Email</Label>
+          <Field>
+            <FieldLabel htmlFor="demo-email">Email</FieldLabel>
             <Input id="demo-email" type="email" placeholder="you@example.com" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="demo-disabled">Disabled</Label>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="demo-disabled">Disabled</FieldLabel>
             <Input id="demo-disabled" disabled placeholder="Disabled input" />
-          </div>
+          </Field>
         </div>
       </Section>
 
@@ -1763,13 +1798,13 @@ function ComponentsShowcase() {
 
       {/* Textarea */}
       <Section title="Textarea">
-        <div className="max-w-md space-y-2">
-          <Label htmlFor="demo-textarea">Message</Label>
+        <Field className="max-w-md">
+          <FieldLabel htmlFor="demo-textarea">Message</FieldLabel>
           <Textarea
             id="demo-textarea"
             placeholder="Type your message here..."
           />
-        </div>
+        </Field>
       </Section>
 
       {/* Field */}
@@ -1796,6 +1831,29 @@ function ComponentsShowcase() {
                 />
                 <FieldError>Handle cannot contain spaces.</FieldError>
               </Field>
+              <Field>
+                <FieldLabel htmlFor="field-region">Region</FieldLabel>
+                <Select items={{ eu: "Europe", us: "North America" }}>
+                  <SelectTrigger id="field-region">
+                    <SelectValue placeholder="Any" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="eu">Europe</SelectItem>
+                    <SelectItem value="us">North America</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="field-ping">Slower than</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id="field-ping"
+                    inputMode="numeric"
+                    placeholder="Any"
+                  />
+                  <InputGroupAddon align="inline-end">ms</InputGroupAddon>
+                </InputGroup>
+              </Field>
               <FieldSeparator>Notifications</FieldSeparator>
               <Field orientation="horizontal">
                 <FieldContent>
@@ -1806,6 +1864,7 @@ function ComponentsShowcase() {
                 </FieldContent>
                 <Switch id="field-digest" defaultChecked />
               </Field>
+              <Button>Save changes</Button>
             </FieldGroup>
           </FieldSet>
         </div>
@@ -2362,10 +2421,10 @@ function ComponentsShowcase() {
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="dialog-name">Name</Label>
+                <Field>
+                  <FieldLabel htmlFor="dialog-name">Name</FieldLabel>
                   <Input id="dialog-name" placeholder="Your name" />
-                </div>
+                </Field>
               </div>
               <DialogFooter>
                 <DialogClose render={<Button variant="outline" />}>
@@ -2996,6 +3055,13 @@ function ComponentsShowcase() {
         <DockShowcase />
       </Section>
 
+      {/* Glass */}
+      <Section title="Glass" wide>
+        <Preview label="flow-glass over black, white and color: text keeps its contrast on each">
+          <GlassShowcase />
+        </Preview>
+      </Section>
+
       {/* Dissolve Filter */}
       <Section title="Dissolve Filter">
         <Preview label="Hover the card to dissolve it">
@@ -3118,8 +3184,14 @@ function ComponentsShowcase() {
 const chromeFrameClassName =
   "relative h-80 overflow-hidden rounded-xl border-[length:var(--border-width)] border-secondary bg-background [contain:layout]";
 
+const messageRanges = ["Today", "Last hour", "Last three months"].map(
+  (label) => ({ value: label, label }),
+);
+
 function FloatingHeaderShowcase() {
   const [signedIn, setSignedIn] = useState(true);
+  const [range, setRange] = useState("Last hour");
+  const [unread, setUnread] = useState(false);
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
 
   return (
@@ -3160,10 +3232,31 @@ function FloatingHeaderShowcase() {
           aria-label="Scrolling content"
           className="h-full space-y-4 overflow-y-auto rounded-[inherit] border-[length:var(--border-width)] border-transparent px-8 pt-(--flow-top-row-height) pb-8 outline-none focus-visible:border-focus"
         >
+          <PageToolbar label="Messages">
+            <PageToolbarSearch
+              aria-label="Search messages"
+              placeholder="Search"
+              containerClassName="lg:w-36"
+            />
+            <PageToolbarSelect
+              label="Time range"
+              options={messageRanges}
+              value={range}
+              onValueChange={setRange}
+            />
+            <PageToolbarButton
+              aria-label="Only unread"
+              aria-pressed={unread}
+              onClick={() => setUnread(!unread)}
+            >
+              <Mail aria-hidden="true" />
+            </PageToolbarButton>
+          </PageToolbar>
           {[
             "This box scrolls on its own, under the row: the header has no spacer and follows it with scrollTarget.",
             "Scroll it, and a page-coloured fade appears behind the logo and the profile once content is under them.",
             "The fade is solid to 80px, then ramps to 104px, and spans the full width.",
+            "The page toolbar floats between them, centred on the window; on a narrow window it is a bar at the top of the page.",
             "The brand's mark sits on the left inset; the profile ring's outer edge on the right.",
             "Both are centred 48px from the top whether signed in or out.",
             "Content starts at --flow-top-row-height, 96px.",
@@ -3310,7 +3403,7 @@ function FormDemo() {
           toast.success(`Account created for ${values.username}`);
           form.reset();
         })}
-        className="w-full max-w-sm space-y-4"
+        className="w-full max-w-sm space-y-5"
       >
         <FormField
           control={form.control}

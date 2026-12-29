@@ -1,8 +1,9 @@
 # Product headers
 
-Standalone Flow apps have no header bar. Their chrome is three bare islands that float over the content:
+Standalone Flow apps have no header bar. Their chrome floats over the content: the brand and the profile, bare, in the corners of the top row; the page's own controls on glass between them; and the Dock on glass:
 
-- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right. It holds nothing else, not even the page title.
+- **The top row:** `FloatingHeader`, with the app's `HeaderBrand` on the left and the profile (or Sign in) on the right.
+- **The page toolbar:** `PageToolbar`, one island centred in the top row, for controls that act on the whole page (search, range, filters). It changes with the page; the brand, the profile and the Dock don't. Never the page title.
 - **The Dock:** the app's places, then every main control. A rail at the right edge from 640px, a bar along the bottom below.
 - **Presence:** a ring around the profile avatar, drawn by `ProfilePill`.
 
@@ -50,6 +51,46 @@ Pass the element (from a callback ref, as above) when the scroller can mount aft
 
 **Fallbacks.** The row returns to the page flow for short windows (under 32rem tall, which also covers 200% zoom and large default text), forced colours and print. The fade goes, and `--flow-top-row-height` and `--flow-top-row-fade-height` become 0px, so inner-scroller padding collapses with them.
 
+## The page toolbar
+
+```tsx
+import { PageToolbar, PageToolbarButton, PageToolbarSearch, PageToolbarSelect } from "@flow-industries/ui/components/page-toolbar";
+
+<PageToolbar label="Find requests">
+  <PageToolbarSearch aria-label="Search requests" placeholder="Search" value={query} onChange={…} />
+  <PageToolbarSelect label="Time range" options={RANGES} value={range} onValueChange={setRange} />
+  <PageToolbarButton aria-label="Errors only" aria-pressed={errorsOnly} onClick={…}><CircleAlert /></PageToolbarButton>
+</PageToolbar>
+```
+
+| Property | Standard |
+| --- | --- |
+| Wide windows (from 1024px) | Centred on the window, not on the space the corners leave, so it holds its place whatever the name's length. 44px of `flow-glass`, its centre 48px from the top |
+| Room | It keeps 240px plus the inset clear on both sides, and the profile name truncates before it reaches the glass. Past that the search field gives way first |
+| Narrow windows | A full-width bar in the page flow, below the top row. It wraps rather than overflowing: keep the search and one or two controls, and fold the rest |
+| Short windows and forced colours | In the page flow, like the top row. Hidden in print |
+| Placement | Rendered by the page, first in its content, never by the shell. No ancestor may have a transform, filter or containment |
+| Opened item | The same island, changed: the way back ("All requests"), then what acts on the item. The page's title stays in the content |
+| Icon-only controls | An `aria-label`, and a `Tooltip` |
+| Other triggers | Give `PopoverTrigger` and the like `pageToolbarItemClassName` |
+
+**Its size never depends on what its controls are set to.** The bar is centred, so one control a pixel wider moves all of them.
+
+- **A current value:** `PageToolbarSelect` is as wide as its longest option, and shows the chosen one as the menu does: same icon, same label, on the same line. For any other changing label, wrap it in `StableText` with every text it can show.
+- **A number:** `PageToolbarCount` sits on the corner of the icon and takes no room.
+- **A control that isn't available:** disable it; don't remove it.
+- **Results still loading:** keep the controls in place and put the progress in the content.
+- **Page scrollbar:** `base.css` reserves its gutter whenever the top row is present, so a filter that shortens the page doesn't move the bar.
+
+Only going somewhere else, such as opening an item, may change which controls are in it.
+
+## Page width
+
+- **Pages people scan** (tables, logs, canvases) run the full width, from the brand's left edge to the Dock's room. Spend the width on something that answers a question, not on wider gaps.
+- **Pages people read or act on** are one column of at most 72rem, centred under the toolbar.
+
+Text and rows start from the left in both.
+
 ## The Dock
 
 ```tsx
@@ -68,9 +109,10 @@ import { Dock } from "@flow-industries/ui/components/dock";
 | Property | Standard |
 | --- | --- |
 | Rail (from 640px) | Right edge, vertically centred, 40px items (44px on coarse pointers) 6px apart; its centre line on the profile avatar's, 48px from the right at 1440px |
-| Bar (below 640px) | Bottom, 12px up plus the bottom safe-area inset, its edges on the side insets; labels under the icons; a page-coloured fade behind it |
+| Bar (below 640px) | Bottom, 12px up plus the bottom safe-area inset, its edges on the side insets; labels under the icons |
+| Surface | `flow-glass`, 4px around the items, with a radius concentric with theirs ([glass](glass.md)). Content scrolls visibly beneath it: there is no fade |
 | Groups | Places (links) first, then controls (buttons, toggles), 24px apart on the rail. Set `group` to override the default (links are places, buttons controls) |
-| Current place | `aria-current="page"`, the `secondary` fill and a foreground icon |
+| Current place | `aria-current="page"`, an 8% foreground fill and a foreground icon |
 | Toggles | `aria-pressed`, a foreground icon and a 4px dot (under the icon on the rail, top-right on the bar); never the current place's fill |
 | Inactive | `--muted-foreground` at full opacity |
 | Labels | On the rail, a solid popover on hover, keyboard focus and long-press (a tap never shows one); on the bar, always visible |

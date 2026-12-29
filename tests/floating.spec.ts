@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { openShowcase } from "./showcase";
+import { HIDDEN_SCROLLBAR_CSS, openShowcase } from "./showcase";
 
 test.setTimeout(60_000);
 
@@ -136,6 +136,7 @@ test("the phone bar sits on the insets and overflows into More", async ({
 
   await page.keyboard.press("Escape");
   await page.goto("/#components");
+  await page.addStyleTag({ content: HIDDEN_SCROLLBAR_CSS });
   const appDock = page.locator('nav[data-dock-layout="auto"]');
   await expect(appDock).toBeVisible();
   await page.getByRole("textbox").first().focus();

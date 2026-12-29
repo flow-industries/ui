@@ -1,4 +1,4 @@
-/* Floating chrome: the top row (FloatingHeader) and the Dock. */
+/* Floating chrome: the top row (FloatingHeader), the page toolbar and the Dock. */
 
 /* The dock switches between a right-edge rail and a phone bottom bar at 40rem.
    `layout="rail"` or `layout="bar"` pins one of them. */
@@ -33,7 +33,7 @@
     --flow-top-row-height: calc(6rem + env(safe-area-inset-top, 0px));
     /* The scroll-edge fade's full height, and the page's scroll-padding-top. */
     --flow-top-row-fade-height: calc(6.5rem + env(safe-area-inset-top, 0px));
-    /* Room content keeps clear of the desktop rail (inline end) and the phone bar plus its fade (block end). */
+    /* Room content keeps clear of the desktop rail (inline end) and the phone bar (block end). */
     --flow-dock-rail-room: 5rem;
     --flow-dock-bar-room: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   }
@@ -55,6 +55,9 @@
 
   html:has(.flow-top-row) {
     scroll-padding-top: var(--flow-top-row-fade-height);
+    /* Where scrollbars take room, a page that grows or shrinks past one screen would
+       otherwise move everything that is centred or on the right. */
+    scrollbar-gutter: stable;
   }
 }
 
@@ -149,6 +152,50 @@
     opacity: 1;
   }
 
+  .flow-page-toolbar {
+    display: flex;
+    padding-bottom: 1.25rem;
+  }
+
+  .flow-page-toolbar > * {
+    width: 100%;
+  }
+
+  /* Centred on the window, so it never moves with the length of a name. It leaves both sides
+     15rem, and the profile is capped a rem short of that, so the two never touch. */
+  @media (width >= 64rem) and (height >= 32rem) and (forced-colors: none) {
+    .flow-page-toolbar {
+      position: fixed;
+      inset-inline: 0;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 41;
+      align-items: center;
+      justify-content: center;
+      height: 6rem;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .flow-page-toolbar > * {
+      width: auto;
+      max-width: calc(100% - 2 * (var(--flow-top-row-inset) + 15rem));
+      pointer-events: auto;
+    }
+
+    html:has(.flow-page-toolbar)
+      .flow-top-row
+      > [data-slot="floating-header-end"] {
+      flex: 0 1 14.5rem;
+      margin-inline-start: auto;
+    }
+  }
+
+  @media print {
+    .flow-page-toolbar {
+      display: none;
+    }
+  }
+
   @media (height < 32rem), (forced-colors: active), print {
     .flow-top-row {
       position: relative;
@@ -162,15 +209,16 @@
 
   [data-slot="dock"] {
     --flow-dock-item: 2.5rem;
+    --flow-dock-padding: 0.25rem;
     /* The rail's centre line is the profile avatar's: the inset, the ring's 4px and half of the
-       24px avatar, less half an item. A left rail centres on the logo mark instead. */
+       24px avatar, less half an item and the glass's padding. A left rail centres on the logo mark instead. */
     --flow-dock-rail-right: calc(
       var(--flow-top-row-inset) + env(safe-area-inset-right, 0px) + 4px + 0.75rem -
-        var(--flow-dock-item) / 2
+        var(--flow-dock-item) / 2 - var(--flow-dock-padding)
     );
     --flow-dock-rail-left: calc(
       var(--flow-top-row-inset) + env(safe-area-inset-left, 0px) + 0.625rem -
-        var(--flow-dock-item) / 2
+        var(--flow-dock-item) / 2 - var(--flow-dock-padding)
     );
     --flow-dock-bar-left: calc(
       var(--flow-top-row-inset) + env(safe-area-inset-left, 0px)
@@ -185,14 +233,6 @@
     [data-slot="dock"] {
       --flow-dock-item: 2.75rem;
     }
-  }
-
-  [data-slot="dock-fade"] {
-    background: linear-gradient(
-      to top,
-      var(--flow-fade-color, var(--background)) 58%,
-      transparent
-    );
   }
 }
 
@@ -243,7 +283,7 @@
             [contenteditable]:not([contenteditable="false"])
           ):focus
       )
-      :is([data-slot="dock"], [data-slot="dock-fade"]) {
+      [data-slot="dock"] {
       @variant dock-bar {
         display: none;
       }

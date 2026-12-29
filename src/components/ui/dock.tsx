@@ -12,7 +12,6 @@ import {
   useState,
 } from "react";
 
-import { useScrollEdge } from "../../hooks/use-scroll-edge";
 import { cn } from "../../utils/cn";
 
 type DockGroup = "place" | "control";
@@ -82,8 +81,8 @@ const itemClassName = cn(
   "group/dock-item relative flex shrink-0 select-none items-center justify-center rounded-lg border-[length:var(--border-width)] border-transparent text-muted-foreground outline-none [-webkit-touch-callout:none]",
   "transition-[color,background-color,border-color] duration-150 ease-(--ease-out)",
   "hover:text-foreground focus-visible:border-focus",
-  "aria-[current=page]:bg-secondary aria-[current=page]:text-foreground forced-colors:aria-[current=page]:border-[CanvasText]",
-  "data-popup-open:bg-secondary data-popup-open:text-foreground",
+  "aria-[current=page]:bg-foreground/8 aria-[current=page]:text-foreground forced-colors:aria-[current=page]:border-[CanvasText]",
+  "data-popup-open:bg-foreground/8 data-popup-open:text-foreground",
   "dock-rail:size-(--flow-dock-item)",
   "dock-bar:h-13.5 dock-bar:min-w-14 dock-bar:flex-col dock-bar:gap-0.5 dock-bar:px-1.5",
   // A pressed toggle is not the current place: a foreground icon and a dot,
@@ -101,7 +100,7 @@ const iconClassName =
   "flex [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:stroke-[2.25]";
 
 const sheetItemClassName =
-  "flex min-h-11 w-full cursor-default items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground no-underline outline-none select-none data-highlighted:bg-muted aria-[current=page]:bg-secondary [&>[data-slot=dock-icon]]:text-muted-foreground data-checked:[&>[data-slot=dock-icon]]:text-foreground aria-[current=page]:[&>[data-slot=dock-icon]]:text-foreground";
+  "flex min-h-11 w-full cursor-default items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground no-underline outline-none select-none data-highlighted:bg-muted aria-[current=page]:bg-foreground/8 [&>[data-slot=dock-icon]]:text-muted-foreground data-checked:[&>[data-slot=dock-icon]]:text-foreground aria-[current=page]:[&>[data-slot=dock-icon]]:text-foreground";
 
 function isLink(item: DockItem) {
   return item.href !== undefined || item.render !== undefined;
@@ -199,8 +198,8 @@ function DockLabel({
         "dock-bar:text-xs dock-bar:leading-tight",
         "dock-rail:absolute dock-rail:top-1/2 dock-rail:z-10 dock-rail:-translate-y-1/2 dock-rail:rounded-lg dock-rail:bg-background dock-rail:px-3 dock-rail:py-1.5 dock-rail:text-sm dock-rail:text-foreground dock-rail:opacity-0 dock-rail:shadow-md dock-rail:ring-1 dock-rail:ring-primary/10 dock-rail:transition-opacity dock-rail:duration-150 dock-rail:ease-(--ease-out)",
         side === "left"
-          ? "dock-rail:left-[calc(100%+0.5rem)]"
-          : "dock-rail:right-[calc(100%+0.5rem)]",
+          ? "dock-rail:left-[calc(100%+var(--flow-dock-padding)+0.5rem)]"
+          : "dock-rail:right-[calc(100%+var(--flow-dock-padding)+0.5rem)]",
         "dock-rail:group-hover/dock-item:opacity-100 dock-rail:group-focus-visible/dock-item:opacity-100 dock-rail:group-data-label-open/dock-item:opacity-100",
       )}
     >
@@ -406,9 +405,7 @@ function Dock({
   };
   const nav = useRef<HTMLElement | null>(null);
   const measure = useRef<HTMLSpanElement | null>(null);
-  const fade = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState(barLimit);
-  useScrollEdge(fade, { scroll: false });
 
   const { entries, groups } = useMemo(() => {
     const all = items.map((item, index): DockEntry => {
@@ -441,7 +438,12 @@ function Dock({
         if (key) widths.set(key, width);
         else if (child.hasAttribute("data-more")) moreWidth = width;
       }
-      const gap = Number.parseFloat(getComputedStyle(bar).columnGap) || 0;
+      const style = getComputedStyle(bar);
+      const gap = Number.parseFloat(style.columnGap) || 0;
+      const room =
+        bar.clientWidth -
+        Number.parseFloat(style.paddingLeft) -
+        Number.parseFloat(style.paddingRight);
       let slots = Math.min(barLimit, entries.length);
       for (; slots > 1; slots--) {
         const kept = barKeys(entries, slots);
@@ -449,7 +451,7 @@ function Dock({
         let total = (kept.size + (more ? 1 : 0) - 1) * gap;
         if (more) total += moreWidth;
         for (const key of kept) total += widths.get(key) ?? 0;
-        if (total <= bar.clientWidth) break;
+        if (total <= room) break;
       }
       setFit(slots);
     };
@@ -465,14 +467,14 @@ function Dock({
     .map((group) => group.filter((e) => !kept.has(e.key)))
     .filter((group) => group.length > 0);
 
-  const navigation = useRender({
+  return useRender({
     render: <nav data-slot="dock" data-dock-layout={layout} data-side={side} />,
     ref: ref ? [nav, ref] : nav,
     props: mergeProps<"nav">(
       {
         "aria-label": "Places and controls",
         className: cn(
-          "fixed z-40 flex items-center gap-1.5 print:hidden",
+          "flow-glass fixed z-40 flex items-center gap-1.5 rounded-xl p-(--flow-dock-padding) print:hidden",
           "dock-rail:top-1/2 dock-rail:-translate-y-1/2 dock-rail:flex-col",
           side === "left"
             ? "dock-rail:left-(--flow-dock-rail-left)"
@@ -528,7 +530,7 @@ function Dock({
                   >
                     <MenuPrimitive.Popup
                       data-slot="dock-sheet"
-                      className="flex max-h-(--available-height) min-w-52 origin-(--transform-origin) flex-col gap-2 overflow-y-auto rounded-xl bg-background p-1.5 text-foreground shadow-md ring-1 ring-primary/10 duration-150 ease-(--ease-out) outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+                      className="flex max-h-(--available-height) min-w-52 origin-(--transform-origin) flex-col gap-2 overflow-y-auto rounded-xl flow-glass p-1.5 text-foreground duration-150 ease-(--ease-out) outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
                     >
                       {sheetGroups.map((group) => (
                         <MenuPrimitive.Group
@@ -573,19 +575,6 @@ function Dock({
       props,
     ),
   });
-
-  return (
-    <>
-      <div
-        ref={fade}
-        data-slot="dock-fade"
-        data-dock-layout={layout}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 hidden h-(--flow-dock-bar-room) dock-bar:block print:hidden"
-      />
-      {navigation}
-    </>
-  );
 }
 
 export {

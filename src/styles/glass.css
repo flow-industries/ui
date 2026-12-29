@@ -1,0 +1,35 @@
+/* The material of floating controls: the Dock, menus, popovers and sheets. In the components
+   layer, so a consumer's own background, ring or shadow utility still wins. */
+
+@layer components {
+  .flow-glass {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 0 0 1px var(--glass-edge),
+      0 8px 28px -8px var(--glass-shadow);
+    /* Secondary and destructive text keep 4.5:1 over any content under the glass, black and white included. */
+    --muted-foreground: var(--glass-muted-foreground);
+    --destructive: var(--glass-destructive);
+  }
+
+  /* Without blur the content underneath stays sharp enough to compete with the text. */
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .flow-glass {
+      background-color: var(--background);
+    }
+  }
+
+  /* Listed apart from any `not (...)` query: a browser that doesn't know a feature must keep the glass. */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .flow-glass {
+      background-color: var(--background);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

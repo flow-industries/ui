@@ -16,6 +16,9 @@ const OPERATIONAL_STATUSES = JSON.stringify([
   { name: "probe", results: [{ success: true }] },
 ]);
 
+/** These suites run with scrollbars hidden, so no room is kept for one; page-toolbar.spec.ts shows them. */
+export const HIDDEN_SCROLLBAR_CSS = "html { scrollbar-gutter: auto }";
+
 export async function openShowcase(
   page: Page,
   hash: ShowcaseHash,
@@ -33,6 +36,7 @@ export async function openShowcase(
   );
   await page.clock.setFixedTime(FIXED_TIME);
   await page.goto(`/#${hash}`, { waitUntil: "networkidle" });
+  await page.addStyleTag({ content: HIDDEN_SCROLLBAR_CSS });
   if (theme === "dark") {
     await page.evaluate(() => document.documentElement.classList.add("dark"));
   }
