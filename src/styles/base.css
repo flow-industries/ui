@@ -15,7 +15,7 @@
     cursor: pointer;
   }
   input, textarea, select, [contenteditable] {
-    @apply font-medium;
+    @apply font-normal;
   }
   input:-webkit-autofill,
   input:-webkit-autofill:hover,

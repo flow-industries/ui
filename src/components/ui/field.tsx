@@ -28,7 +28,7 @@ function FieldLegend({
       data-slot="field-legend"
       data-variant={variant}
       className={cn(
-        "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
+        "font-medium data-[variant=label]:mb-1.5 data-[variant=label]:text-sm data-[variant=legend]:mb-4 data-[variant=legend]:text-base",
         className,
       )}
       {...props}
@@ -41,7 +41,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-group"
       className={cn(
-        "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
+        "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4 pointer-coarse:*:data-[slot=button]:min-h-11",
         className,
       )}
       {...props}
@@ -49,12 +49,17 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+// On phones an input's text is larger, so iOS doesn't zoom in on it. The rest
+// of a stacked field grows with it.
+const stacked =
+  "max-md:*:data-[slot=field-label]:text-base max-md:*:data-[slot=native-select-wrapper]:*:text-base max-md:*:data-[slot=select-trigger]:text-base max-md:**:data-[slot=input-group-addon]:text-base";
+
 const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+  "group/field flex w-full gap-2 data-[invalid=true]:**:data-[slot=field-label]:text-destructive pointer-coarse:*:data-[slot=input]:min-h-11 pointer-coarse:*:data-[slot=input-group]:min-h-11",
   {
     variants: {
       orientation: {
-        vertical: "flex-col *:w-full [&>.sr-only]:w-auto",
+        vertical: cn("flex-col *:w-full [&>.sr-only]:w-auto", stacked),
         horizontal:
           "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px",
         responsive:
@@ -132,7 +137,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-1.5",
+        "text-left text-sm leading-normal font-normal text-muted-foreground group-has-data-horizontal/field:text-balance [[data-variant=legend]+&]:-mt-2.5",
         "last:mt-0 nth-last-2:-mt-1",
         "[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         className,
@@ -159,7 +164,7 @@ function FieldSeparator({
       )}
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
+      <Separator className="absolute inset-x-0 top-1/2" />
       {children && (
         <span
           className="relative mx-auto block w-fit bg-background px-2 text-muted-foreground"
