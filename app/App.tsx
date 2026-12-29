@@ -197,6 +197,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "../src/components/ui/hover-card";
+import { InkUnderline } from "../src/components/ui/ink-underline";
 import { Input } from "../src/components/ui/input";
 import {
   InputGroup,
@@ -486,6 +487,64 @@ function Section({
       </h2>
       {children}
     </section>
+  );
+}
+
+function InkUnderlineSamples() {
+  return (
+    <div className="space-y-3">
+      <p className="text-3xl font-medium tracking-tighter text-balance">
+        Good{" "}
+        <a href="#components" className="underline">
+          typography is mostly a question of getting out of the way
+        </a>
+        .
+      </p>
+      <p className="text-base text-pretty">
+        It works in{" "}
+        <a href="#components" className="underline decoration-brand-text">
+          everyday paragraphs, jpg and all
+        </a>
+        , under{" "}
+        <a href="#components" className="underline decoration-dotted">
+          dotted glossary entries
+        </a>
+        , for a{" "}
+        <a
+          href="#components"
+          className="underline decoration-wavy decoration-destructive"
+        >
+          mispeling, propperly
+        </a>{" "}
+        and in{" "}
+        <a href="#components" className="font-mono text-sm underline">
+          config.yaml
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
+
+function InkUnderlineShowcase() {
+  return (
+    <div
+      className="grid gap-8 md:grid-cols-2"
+      data-testid="ink-underline-showcase"
+    >
+      <div className="space-y-2">
+        <p className="text-xs text-muted-foreground">Browser</p>
+        <InkUnderlineSamples />
+      </div>
+      <div className="space-y-2">
+        <p className="text-xs text-muted-foreground">
+          InkUnderline — hover a link to write it again
+        </p>
+        <InkUnderline>
+          <InkUnderlineSamples />
+        </InkUnderline>
+      </div>
+    </div>
   );
 }
 
@@ -2951,6 +3010,11 @@ function ComponentsShowcase() {
           <Kbd>Shift</Kbd>
           <Kbd>Enter</Kbd>
         </Preview>
+      </Section>
+
+      {/* Ink Underline */}
+      <Section title="Ink Underline" wide>
+        <InkUnderlineShowcase />
       </Section>
 
       {/* Floating Header */}

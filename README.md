@@ -132,6 +132,46 @@ controls with local fixture data. Run `bun run build` then
 `bunx playwright test tests/focus.spec.ts` for recovery, privacy, keyboard and
 failure checks.
 
+## Underlines
+
+`InkUnderline` draws the underlines of the links inside it with a round pen that
+keeps the same distance from the letters on every side, and leaves out the
+crumbs a browser keeps between two descenders.
+
+```tsx
+import { InkUnderline } from "@flow-industries/ui/components/ink-underline";
+
+<InkUnderline render={<article />}>
+  <p>Read the <a href="/guide" className="underline">typography guide</a>.</p>
+</InkUnderline>;
+```
+
+`useInkUnderline(ref)` does the same for an element you already have. Both take:
+
+| Option | Default | What it is |
+| --- | --- | --- |
+| `of` | `a[href]` | Which elements get the line, where CSS underlines them |
+| `room` | `1.1` | Distance between the line and the ink, in times its thickness |
+| `rewrite` | `true` | Write the line again on hover and keyboard focus |
+
+Colour, style (`solid`, `dotted`, `wavy`), thickness and offset stay ordinary
+`text-decoration` CSS. Without a thickness the line is as thick as the font's own
+dash, and without an offset it sits by the font's descenders, so leave
+`underline-offset-*` off unless you need it.
+
+The words are set a second time on a hidden canvas, and the pixels below the
+baseline say where the pen can't go. The line is the link's `::before`, cut to
+shape with `clip-path`, so the text stays selectable and nothing moves. It needs
+`base.css`, and follows changes to the text, column, font, zoom and theme by
+itself. Reduced motion turns the rewriting off.
+
+The browser's underline stays in print, in forced colours, before the script has
+run, and for lines the pen can't draw: `double` and `dashed`, right-to-left or
+vertical text, and links that already use `::before` or stretch over a card.
+
+The approach is from Ryan's
+[Underline](https://www.wheresryan.sh/defaults/underline); the code is our own.
+
 ## Packed package compatibility
 
 `bun run test:package` packs the same `src` allowlist installed from npm and
