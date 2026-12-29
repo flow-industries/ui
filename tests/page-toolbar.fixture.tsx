@@ -1,4 +1,4 @@
-import { CircleAlert, ListFilter } from "lucide-react";
+import { CalendarDays, CircleAlert, Clock, ListFilter } from "lucide-react";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { FloatingHeader, HeaderBrand } from "../src/components/ui/header";
@@ -12,10 +12,10 @@ import {
 import { ProfilePill } from "../src/components/ui/profile-pill";
 
 const RANGES = [
-  { value: "day", label: "Today" },
-  { value: "hour", label: "Last hour" },
+  { value: "day", label: "Today", icon: <CalendarDays /> },
+  { value: "hour", label: "Last hour", icon: <Clock /> },
   { value: "quarter", label: "Last three months" },
-] as const;
+];
 
 const REQUESTS = Array.from({ length: 60 }, (_, row) => `Request ${row + 1}`);
 

@@ -67,7 +67,10 @@ function PageToolbarButton({
   );
 }
 
-/** A choice that shows its current value, as wide as its longest option whatever is chosen. */
+/**
+ * A choice that shows its current value just as the menu does, icon included, and lines up
+ * with it. It is as wide as its longest option whatever is chosen.
+ */
 function PageToolbarSelect<Value extends string>({
   label,
   options,
@@ -86,6 +89,19 @@ function PageToolbarSelect<Value extends string>({
   onValueChange: (value: Value) => void;
   className?: string;
 }) {
+  const current = options.find((option) => option.value === value);
+  const hasIcons = options.some((option) => option.icon);
+  const icon = (option?: { icon?: React.ReactNode }) =>
+    hasIcons && (
+      <span
+        data-slot="page-toolbar-select-icon"
+        aria-hidden="true"
+        className="grid size-4 shrink-0 place-items-center self-center text-muted-foreground [&_svg]:size-4"
+      >
+        {option?.icon}
+      </span>
+    );
+
   return (
     <Select<Value>
       value={value}
@@ -95,18 +111,20 @@ function PageToolbarSelect<Value extends string>({
         aria-label={label}
         className={cn(pageToolbarItemClassName, className)}
       >
+        {icon(current)}
         <StableText options={options.map((option) => option.label)}>
-          {options.find((option) => option.value === value)?.label}
+          {current?.label}
         </StableText>
       </SelectTrigger>
       <SelectContent
         alignItemWithTrigger={false}
-        sideOffset={12}
-        className="w-max"
+        align="start"
+        sideOffset={8}
+        className="w-max min-w-(--anchor-width)"
       >
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            {option.icon}
+            {icon(option)}
             {option.label}
           </SelectItem>
         ))}

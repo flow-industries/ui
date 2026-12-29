@@ -76,7 +76,7 @@ import { PageToolbar, PageToolbarButton, PageToolbarSearch, PageToolbarSelect } 
 
 **Its size never depends on what its controls are set to.** The bar is centred, so one control a pixel wider moves all of them.
 
-- **A current value:** `PageToolbarSelect` is as wide as its longest option. For any other changing label, wrap it in `StableText` with every text it can show.
+- **A current value:** `PageToolbarSelect` is as wide as its longest option, and shows the chosen one as the menu does: same icon, same label, on the same line. For any other changing label, wrap it in `StableText` with every text it can show.
 - **A number:** `PageToolbarCount` sits on the corner of the icon and takes no room.
 - **A control that isn't available:** disable it; don't remove it.
 - **Results still loading:** keep the controls in place and put the progress in the content.

@@ -95,3 +95,41 @@ for (const [width, height] of [
     });
   });
 }
+
+test("the chosen option looks as it does in the menu, and lines up with it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.route(
+    (url) => url.pathname === "/page-toolbar-fixture",
+    (route) => route.fulfill({ contentType: "text/html", body: html }),
+  );
+  await page.route("**/page-toolbar-fixture.js", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: script }),
+  );
+  await page.goto("/page-toolbar-fixture");
+  const range = page.getByRole("combobox", { name: "Time range" });
+  const icon = '[data-slot="page-toolbar-select-icon"]';
+  const look = (at: typeof range) =>
+    at.locator(icon).evaluate((slot) => {
+      const { x, width } = slot.getBoundingClientRect();
+      return { drawing: slot.innerHTML, width, x };
+    });
+
+  for (const name of ["Last hour", "Last three months", "Today"]) {
+    await range.click();
+    await page.getByRole("option", { name }).click();
+    await expect(page.getByRole("listbox")).toBeHidden();
+    await range.click();
+    const option = page.getByRole("option", { name });
+    await expect(option).toHaveAttribute("aria-selected", "true");
+    await expect(option).toBeInViewport();
+    const [inMenu, chosen] = [await look(option), await look(range)];
+    expect(inMenu.drawing).toBe(chosen.drawing);
+    expect(inMenu.width).toBe(chosen.width);
+    // The menu is placed on whole pixels; the toolbar isn't.
+    expect(Math.abs(inMenu.x - chosen.x)).toBeLessThan(1);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("listbox")).toBeHidden();
+  }
+});
