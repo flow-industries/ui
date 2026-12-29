@@ -55,8 +55,10 @@ function canvas(): CanvasRenderingContext2D | null {
   return context;
 }
 
+/** False, not a throw, in the partial DOMs that unit tests run in. */
 export function canMeasureInk(): boolean {
   return (
+    "CSS" in globalThis &&
     CSS.supports("clip-path", 'path("M0 0H1V1Z")') &&
     CSS.supports("text-decoration-thickness", "1px") &&
     canvas() !== null
