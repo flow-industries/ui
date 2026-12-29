@@ -212,6 +212,43 @@ test("follows its words, its column and its CSS", async ({ page }) => {
     .toBe("rgb(0, 0, 255)");
 });
 
+test("a change elsewhere measures only the links it can reach", async ({
+  page,
+}) => {
+  await open(page);
+  const measured = await page.evaluate(async () => {
+    const frame = () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+    const root = document.querySelector("[data-slot=ink-underline]");
+    const seen = new Set<Element>();
+    const read = window.getComputedStyle;
+    window.getComputedStyle = (element, pseudo) => {
+      if (pseudo === "::before") seen.add(element);
+      return read.call(window, element, pseudo);
+    };
+    const paragraph = document.createElement("p");
+    paragraph.innerHTML = '<a href="#new" class="underline">a new page</a>';
+    root?.prepend(paragraph);
+    await frame();
+    await frame();
+    const added = seen.size;
+    seen.clear();
+    paragraph.append(", and more");
+    await frame();
+    const besides = seen.size;
+    seen.clear();
+    window.getComputedStyle = read;
+    return {
+      added,
+      besides,
+      drawn: paragraph.firstElementChild?.hasAttribute("data-ink-underline"),
+    };
+  });
+  expect(measured).toEqual({ added: 1, besides: 1, drawn: true });
+});
+
 test("nothing runs at rest", async ({ page }) => {
   await open(page);
   await settled(page);
