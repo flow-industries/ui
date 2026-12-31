@@ -76,8 +76,8 @@ test("the panel is a tube until a sidebar opens beside it", async ({
         style.getPropertyValue("corner-top-left-shape"),
       ];
     });
-  const plain = ["calc(0% + 32px)", "round"];
-  const tube = ["50%", "superellipse(3.8)"];
+  const plain = ["calc(0% + 32px)", "superellipse(1)"];
+  const tube = ["50%", "superellipse(5)"];
   await expect.poll(corner).toEqual(plain);
 
   await page.keyboard.press("Control+b");
@@ -94,6 +94,7 @@ for (const [width, height] of [
   [844, 390],
   [1280, 720],
   [2560, 1300],
+  [3840, 2100],
 ]) {
   test(`the top row stays inside the tube at ${width}x${height}`, async ({
     page,
@@ -110,7 +111,7 @@ for (const [width, height] of [
     if (!button) throw new Error("The opener has no box");
     const halfWidth = (panel.right - panel.left) / 2;
     const halfHeight = (panel.bottom - panel.top) / 2;
-    const exponent = 2 ** 3.8;
+    const exponent = 2 ** 5;
     const across = 1 - (button.x - panel.left) / halfWidth;
     const down = 1 - (button.y - panel.top) / halfHeight;
     expect(across ** exponent + down ** exponent).toBeLessThan(1);

@@ -26,10 +26,10 @@ import { Scene, SceneBar, SceneContent, SceneTitle } from "@flow-industries/ui/c
 | Property | Standard |
 | --- | --- |
 | Gap | 10px on every side from 768px (`--flow-scene-inset`); below that the picture runs edge to edge |
-| Shape | A tube: radii of 50% with `superellipse(3.8)`, so the sides bow as well as the corners. Without `corner-shape`, large round corners. Square on a phone |
+| Shape | A tube: radii of 50% with `superellipse(5)`, tight squircle corners that run into the sides without a visible start. Without `corner-shape`, round corners of about the same size. Square on a phone |
 | Beside an open sidebar | Plain round corners, `--radius-3xl` |
 | Opening and closing | The shape, the gap and the sidebar move together, 450ms (`--flow-scene-duration`, `--flow-scene-ease`) |
-| Top row | Inset 3.5% of the window's height and 4% of the panel's width, inside the tube's corners |
+| Top row | Inset 20px and 28px, or 2% of a very large panel, inside the tube's corners |
 | Height | The window's, less the gaps. Longer content scrolls inside, over a still picture |
 | Scrim | 22% black between the picture and everything on it (`--flow-scene-scrim`) |
 | Content | One column of at most 44rem, centred a little above the middle |
