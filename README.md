@@ -57,6 +57,13 @@ bun run build && bunx playwright test tests/a11y.spec.ts
 
 MIT
 
+## 3D scenes
+
+`@flow-industries/ui/webgl` draws 3D scenes from code alone, with no 3D library
+and no image or model files. `SceneCanvas` runs a scene, `SCENE_LOOKS` finishes
+it as TV, Pixel or VHS, and the GLSL pieces build terrain and clouds. Start with
+[docs/3d-scenes.md](docs/3d-scenes.md).
+
 ## Practice sessions
 
 `@flow-industries/ui/focus` is an opt-in entry point for `FocusProvider`,
