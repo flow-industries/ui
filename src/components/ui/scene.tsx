@@ -17,8 +17,9 @@ type SceneProps = React.ComponentProps<"div"> & {
 
 /**
  * A screen with one thing to do, set in a picture: write a post, sign in, join a room.
- * The picture is an inset panel, edge to edge on a phone, and scrolls its own content.
- * It fills the window alone, or the space beside `<Sidebar variant="plain">`. Put one
+ * The picture is an inset panel shaped like an old monitor's screen, edge to edge on a phone,
+ * and scrolls its own content. It fills the window alone, or the space beside
+ * `<Sidebar variant="plain">`, where its corners ease to plain round ones. Put one
  * `flow-glass` object in it; anything people scan or read belongs on a plain page.
  */
 function Scene({

@@ -1,4 +1,11 @@
-/* A picture as the setting for one task (Scene): an inset panel with a glass object in the middle. */
+/* A picture as the setting for one task (Scene): an inset panel, shaped like an old monitor's screen, with a glass object in the middle. */
+
+/* 1 is the monitor, 0 plain round corners. One number, so the corners never swell on the way. */
+@property --flow-scene-tube {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 
 @layer base {
   :root {
@@ -6,6 +13,19 @@
     --flow-scene-inset: 0px;
     /* How much black lies between the picture and what sits on it. */
     --flow-scene-scrim: 22%;
+    /* The panel and the plain sidebar move as one. */
+    --flow-scene-duration: 450ms;
+    --flow-scene-ease: cubic-bezier(0.45, 0, 0.15, 1);
+    /* The closest circular arcs to the tube, for browsers without corner-shape. */
+    --flow-scene-tube-radius-x: 6%;
+    --flow-scene-tube-radius-y: 9%;
+  }
+
+  @supports (corner-shape: superellipse(3.8)) {
+    :root {
+      --flow-scene-tube-radius-x: 50%;
+      --flow-scene-tube-radius-y: 50%;
+    }
   }
 
   @media (width >= 48rem) {
@@ -24,13 +44,36 @@
     margin: var(--flow-scene-inset);
     overflow: auto;
     scrollbar-width: thin;
-    border-radius: var(--radius-3xl);
+    /* Radii that meet in the middle of each side bow the sides as well as the corners. */
+    --flow-scene-plain-radius: calc(
+      (1 - var(--flow-scene-tube)) * var(--radius-3xl)
+    );
+    border-radius: calc(
+        var(--flow-scene-tube) * var(--flow-scene-tube-radius-x) +
+        var(--flow-scene-plain-radius)
+      ) /
+      calc(
+        var(--flow-scene-tube) * var(--flow-scene-tube-radius-y) +
+        var(--flow-scene-plain-radius)
+      );
+    corner-shape: superellipse(
+      calc(3.8 - 2.8 * pow(1 - var(--flow-scene-tube), 3))
+    );
     /* Shown until the picture loads, so white text on it is readable from the first frame. */
     background-color: var(--scene);
     background-image: var(--flow-scene-image);
     background-position: var(--flow-scene-position, center);
     background-size: cover;
-    transition: margin 200ms var(--ease-out);
+    transition-property: margin, --flow-scene-tube;
+    transition-duration: var(--flow-scene-duration);
+    transition-timing-function: var(--flow-scene-ease);
+  }
+
+  /* Beside an open sidebar the panel is part of a page, so its corners are plain. */
+  [data-slot="sidebar"][data-variant="plain"][data-state="expanded"]
+    ~ *
+    .flow-scene {
+    --flow-scene-tube: 0;
   }
 
   /* An open sidebar on the page's own background already leaves the gap on its side. */
@@ -89,6 +132,18 @@
 
   .flow-scene .flow-scene-bar {
     color: white;
+  }
+
+  /* Inside the tube's corners, which take a share of the panel rather than a fixed size. */
+  @media (width >= 48rem) {
+    .flow-scene .flow-scene-bar {
+      padding: max(1rem, 3.5dvh) 4% 1rem;
+      transition: opacity var(--flow-scene-duration) var(--flow-scene-ease);
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
   }
 
   /* An open sidebar already shows the brand, the profile and its own toggle. */

@@ -1,6 +1,6 @@
 # Scene
 
-A screen with one thing to do, set in a picture: write a post, sign in, join a room. `Scene` is an inset panel with squircle corners that holds the picture, and one `flow-glass` object in the middle holds the task.
+A screen with one thing to do, set in a picture: write a post, sign in, join a room. `Scene` is an inset panel, shaped like an old monitor's screen, that holds the picture, and one `flow-glass` object in the middle holds the task.
 
 It is the second layout of a Flow app, not the default. Everything people scan or read (lists, tables, settings, articles) stays on a plain page with the [floating chrome](product-headers.md).
 
@@ -26,13 +26,18 @@ import { Scene, SceneBar, SceneContent, SceneTitle } from "@flow-industries/ui/c
 | Property | Standard |
 | --- | --- |
 | Gap | 10px on every side from 768px (`--flow-scene-inset`); below that the picture runs edge to edge |
-| Corners | `--radius-3xl`, square on a phone. The page's background shows around them |
+| Shape | A tube: radii of 50% with `superellipse(3.8)`, so the sides bow as well as the corners. Without `corner-shape`, large round corners. Square on a phone |
+| Beside an open sidebar | Plain round corners, `--radius-3xl` |
+| Opening and closing | The shape, the gap and the sidebar move together, 450ms (`--flow-scene-duration`, `--flow-scene-ease`) |
+| Top row | Inset 3.5% of the window's height and 4% of the panel's width, inside the tube's corners |
 | Height | The window's, less the gaps. Longer content scrolls inside, over a still picture |
 | Scrim | 22% black between the picture and everything on it (`--flow-scene-scrim`) |
 | Content | One column of at most 44rem, centred a little above the middle |
 | On the picture | White, in both themes. Everything else goes on the glass |
 | Before the picture loads | `--scene`, a dark grey, so white text is readable from the first frame |
 | Forced colours and print | No picture |
+
+The tube cuts the corners off whatever reaches them. Keep content in `SceneBar` and `SceneContent`, which stay clear, and nothing the picture needs in its corners.
 
 `SceneContent` places the column: `className` styles the column, `containerClassName` the room around it.
 
