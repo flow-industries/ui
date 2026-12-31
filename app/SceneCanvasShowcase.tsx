@@ -14,6 +14,7 @@ const looks = Object.keys(SCENE_LOOKS).filter(isSceneLook);
 
 export function SceneCanvasShowcase() {
   const [look, setLook] = useState<SceneLook>("vhs");
+  const [place, setPlace] = useState(0);
 
   return (
     <div className="space-y-4" data-testid="scene-canvas-demo">
@@ -21,6 +22,7 @@ export function SceneCanvasShowcase() {
         <SceneCanvas
           scene={createRidges}
           look={look}
+          place={place}
           className="absolute inset-0"
         />
         <VhsFilter />
@@ -31,7 +33,9 @@ export function SceneCanvasShowcase() {
           <p className="text-3xl font-medium text-black dark:text-white">
             Drawn in code
           </p>
-          <Button>Continue</Button>
+          <Button onClick={() => setPlace(1 - place)}>
+            {place ? "Go back" : "Continue"}
+          </Button>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">

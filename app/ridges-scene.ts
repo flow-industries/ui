@@ -63,7 +63,11 @@ export const createRidges: CreateScene = (canvas, look) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, finish.target(moment.look));
       gl.viewport(0, 0, canvas.width, canvas.height);
       ridges.activate();
-      gl.uniform2f(ridges.at("eye"), moment.x, moment.y - moment.approach);
+      gl.uniform2f(
+        ridges.at("eye"),
+        moment.x + moment.place * 6,
+        moment.y - moment.approach - moment.place * 3,
+      );
       gl.uniform1f(ridges.at("aspect"), canvas.width / canvas.height);
       gl.uniform1f(ridges.at("seconds"), moment.seconds);
       gl.uniform1f(ridges.at("night"), moment.night);

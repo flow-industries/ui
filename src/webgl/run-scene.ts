@@ -3,6 +3,8 @@ import { SCENE_LOOKS, type SceneLook } from "./looks";
 const SLOW_FRAME = 1 / 28;
 const START = 24;
 const ARRIVAL = 2.6;
+/** How fast the camera travels to a new place. It is there in about two seconds. */
+const TRAVEL = 3.2;
 
 /** Everything a scene needs to know to draw one frame. */
 export interface SceneMoment {
@@ -16,6 +18,8 @@ export interface SceneMoment {
   night: number;
   /** 1 while the camera is still far back, 0 once it has arrived. */
   approach: number;
+  /** The camera's place on its path: `place` of the canvas, eased while it travels. */
+  place: number;
   /** This frame stands alone, under reduced motion: refine it now, as no other follows. */
   isStill: boolean;
   look: SceneLook;
@@ -47,6 +51,7 @@ export function runScene(
   create: CreateScene,
   firstLook: SceneLook,
   onDraw?: (moment: SceneMoment) => void,
+  firstPlace = 0,
 ) {
   const scene = create(canvas, firstLook);
   if (!scene) return null;
@@ -59,6 +64,9 @@ export function runScene(
   const aim = { x: 0, y: 0 };
   const gaze = { x: 0, y: 0 };
   let look = firstLook;
+  let goalPlace = firstPlace;
+  let place = firstPlace;
+  let speed = 0;
   let night = isDark();
   let isVisible = false;
   let frame = 0;
@@ -67,6 +75,14 @@ export function runScene(
   let sharpness: number = SCENE_LOOKS[look].sharpness;
   let pace = 1 / 60;
 
+  /** A critically damped spring: it starts and stops softly, and can turn around halfway. */
+  const travel = (elapsed: number) => {
+    const gap = place - goalPlace;
+    const pull = speed + TRAVEL * gap;
+    const fade = Math.exp(-TRAVEL * elapsed);
+    place = goalPlace + (gap + pull * elapsed) * fade;
+    speed = (speed - TRAVEL * pull * elapsed) * fade;
+  };
   const draw = (now: number) => {
     const elapsed = Math.min((now - before) / 1000, 0.1);
     before = now;
@@ -78,6 +94,10 @@ export function runScene(
     night = isStill
       ? goal
       : night + (goal - night) * (1 - Math.exp(-elapsed * 2.4));
+    if (isStill) {
+      place = goalPlace;
+      speed = 0;
+    } else travel(elapsed);
     arrivedAt ||= now;
     const left = Math.max(1 - (now - arrivedAt) / 1000 / ARRIVAL, 0);
     const seconds = isStill ? START : START + now / 1000;
@@ -88,6 +108,7 @@ export function runScene(
       seconds,
       night,
       approach: isStill ? 0 : left ** 4,
+      place,
       isStill,
       look,
       dots: canvas.width / Math.max(canvas.clientWidth, 1),
@@ -178,6 +199,11 @@ export function runScene(
       sharpness = SCENE_LOOKS[look].sharpness;
       if (canvas.dataset.ready === undefined) return;
       resize();
+      wake();
+    },
+    setPlace(next: number) {
+      if (next === goalPlace) return;
+      goalPlace = next;
       wake();
     },
     stop() {

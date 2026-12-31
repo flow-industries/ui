@@ -66,6 +66,25 @@ test("holds one frame under reduced motion and still follows the theme", async (
     .toBe(false);
 });
 
+test("the camera travels to another place and back", async ({ page }) => {
+  const demo = await open(page);
+  const picture = async () => {
+    const box = await page.locator(canvas).boundingBox();
+    if (!box) throw new Error("The canvas is not on the page");
+    const height = box.height / 3;
+    // Below the text and the button, whose hover and focus styles change too.
+    return page.screenshot({
+      clip: { ...box, y: box.y + box.height - height, height },
+    });
+  };
+  await expect.poll(() => draws(page)).toBe(0);
+  const first = await picture();
+  await demo.getByRole("button", { name: "Continue" }).click();
+  await expect.poll(async () => first.equals(await picture())).toBe(false);
+  await demo.getByRole("button", { name: "Go back" }).click();
+  await expect.poll(async () => first.equals(await picture())).toBe(true);
+});
+
 test("moves in view and rests out of it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page);
