@@ -6,9 +6,11 @@ const ARRIVAL = 2.6;
 
 /** Everything a scene needs to know to draw one frame. */
 export interface SceneMoment {
-  /** Where the visitor looks, from -1 to 1, eased. It drifts a little on its own. */
+  /** Where the camera looks, from -1 to 1: the visitor's gaze and a slow drift of its own. */
   x: number;
   y: number;
+  /** The visitor's gaze alone, eased. Lean controls with this one, so they rest when the mouse does. */
+  gaze: Readonly<{ x: number; y: number }>;
   seconds: number;
   /** 0 in the light theme, 1 in the dark one, and in between while it changes. */
   night: number;
@@ -82,6 +84,7 @@ export function runScene(
     const moment: SceneMoment = {
       x: gaze.x + (isStill ? 0 : 0.16 * Math.sin(seconds * 0.23)),
       y: gaze.y + (isStill ? 0 : 0.16 * Math.sin(seconds * 0.31)),
+      gaze,
       seconds,
       night,
       approach: isStill ? 0 : left ** 4,

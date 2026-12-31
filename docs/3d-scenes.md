@@ -19,7 +19,7 @@ import { createRidges } from "./ridges-scene";
 </div>
 ```
 
-A scene is a function that takes a canvas and the first look, and returns `isReady`, `resize` and `draw`, or `null` where the graphics card can't. `draw` gets a `SceneMoment`: where the visitor looks, the time, how far into night it is, how far the camera still has to come.
+A scene is a function that takes a canvas and the first look, and returns `isReady`, `resize` and `draw`, or `null` where the graphics card can't. `draw` gets a `SceneMoment`: where the camera looks, the time, how far into night it is, how far the camera still has to come.
 
 `SceneCanvas` does the rest, so don't write it again:
 
@@ -95,7 +95,7 @@ To add a look, write a fragment shader against `picture`, `seconds`, `night` and
 - **Macro parameters named `x`, `y` or `r`** replace `.x`, `.y` and `.r` inside the macro.
 - **`gl.useProgram`** fails the React hooks lint. Use `program.activate()`.
 - **A new scene function on every render** starts the scene again. Define it outside the component.
-- **State that changes on hover** must not reach the scene. Pass what moves through CSS variables in `onDraw`.
+- **State that changes on hover** must not reach the scene. Move things with the scene in `onDraw`, through CSS variables and from `gaze`: `x` and `y` drift on their own, and controls must rest when the mouse does.
 
 ## Before it ships
 
