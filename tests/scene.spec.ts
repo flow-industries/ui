@@ -64,6 +64,59 @@ test("the panel sits 10px in, and an open sidebar takes the gap on its side", as
   await expect.poll(async () => (await box(page, "scene")).left).toBe(256);
 });
 
+test("the panel is a tube until a sidebar opens beside it", async ({
+  page,
+}) => {
+  await open(page);
+  const corner = () =>
+    page.locator('[data-slot="scene"]').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [
+        style.borderTopLeftRadius,
+        style.getPropertyValue("corner-top-left-shape"),
+      ];
+    });
+  const plain = ["calc(0% + 32px)", "round"];
+  const tube = ["50%", "superellipse(3.8)"];
+  await expect.poll(corner).toEqual(plain);
+
+  await page.keyboard.press("Control+b");
+  await expect.poll(corner).toEqual(tube);
+  await page.keyboard.press("Control+b");
+  await expect.poll(corner).toEqual(plain);
+
+  await open(page, "?alone");
+  expect(await corner()).toEqual(tube);
+});
+
+for (const [width, height] of [
+  [768, 1024],
+  [844, 390],
+  [1280, 720],
+  [2560, 1300],
+]) {
+  test(`the top row stays inside the tube at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await page.keyboard.press("Control+b");
+    const bar = page.locator('[data-slot="scene-bar"]');
+    await expect(bar).toBeVisible();
+    await expect.poll(async () => (await box(page, "scene")).left).toBe(10);
+
+    const panel = await box(page, "scene");
+    const button = await bar.getByRole("button").boundingBox();
+    if (!button) throw new Error("The opener has no box");
+    const halfWidth = (panel.right - panel.left) / 2;
+    const halfHeight = (panel.bottom - panel.top) / 2;
+    const exponent = 2 ** 3.8;
+    const across = 1 - (button.x - panel.left) / halfWidth;
+    const down = 1 - (button.y - panel.top) / halfHeight;
+    expect(across ** exponent + down ** exponent).toBeLessThan(1);
+  });
+}
+
 test("without a sidebar the panel fills the window", async ({ page }) => {
   await open(page, "?alone");
   expect(await box(page, "scene")).toEqual({
