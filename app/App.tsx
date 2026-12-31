@@ -367,6 +367,7 @@ import {
   paperplane,
 } from "../src/loaders";
 import { cn } from "../src/utils/cn";
+import { SceneCanvasShowcase } from "./SceneCanvasShowcase";
 
 const hues = [
   {
@@ -3064,6 +3065,10 @@ function ComponentsShowcase() {
       {/* Scene */}
       <Section title="Scene" wide>
         <SceneShowcase />
+      </Section>
+
+      <Section title="3D scene" wide>
+        <SceneCanvasShowcase />
       </Section>
 
       {/* Glass */}

@@ -15,6 +15,10 @@ for (const hash of hashes) {
         const underlines = page.getByTestId("ink-underline-showcase");
         await underlines.scrollIntoViewIfNeeded();
         await expect(underlines.locator("[data-ink-underline]")).toHaveCount(5);
+        await page.getByTestId("scene-canvas-demo").scrollIntoViewIfNeeded();
+        await expect(
+          page.locator('[data-slot="scene-canvas"] canvas'),
+        ).toHaveAttribute("data-ready", "");
         await page.evaluate(() => window.scrollTo(0, 0));
       }
       await expect(page).toHaveScreenshot(`${hash}-${theme}.png`, {
