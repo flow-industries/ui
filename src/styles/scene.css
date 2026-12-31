@@ -17,11 +17,11 @@
     --flow-scene-duration: 450ms;
     --flow-scene-ease: cubic-bezier(0.45, 0, 0.15, 1);
     /* The closest circular arcs to the tube, for browsers without corner-shape. */
-    --flow-scene-tube-radius-x: 6%;
-    --flow-scene-tube-radius-y: 9%;
+    --flow-scene-tube-radius-x: 3.5%;
+    --flow-scene-tube-radius-y: 4.5%;
   }
 
-  @supports (corner-shape: superellipse(3.8)) {
+  @supports (corner-shape: superellipse(5)) {
     :root {
       --flow-scene-tube-radius-x: 50%;
       --flow-scene-tube-radius-y: 50%;
@@ -44,7 +44,7 @@
     margin: var(--flow-scene-inset);
     overflow: auto;
     scrollbar-width: thin;
-    /* Radii that meet in the middle of each side bow the sides as well as the corners. */
+    /* Radii that meet in the middle of each side, so the corners have no visible start. */
     --flow-scene-plain-radius: calc(
       (1 - var(--flow-scene-tube)) * var(--radius-3xl)
     );
@@ -56,8 +56,16 @@
         var(--flow-scene-tube) * var(--flow-scene-tube-radius-y) +
         var(--flow-scene-plain-radius)
       );
+    /* From 5 to 1. The logarithm offsets the shrinking radius, so the corners change at an even pace. */
     corner-shape: superellipse(
-      calc(3.8 - 2.8 * pow(1 - var(--flow-scene-tube), 3))
+      calc(
+        5 +
+          log(
+            (1 - 0.955 * (1 - var(--flow-scene-tube))) /
+              (1 - 0.28 * (1 - var(--flow-scene-tube))),
+            2
+          )
+      )
     );
     /* Shown until the picture loads, so white text on it is readable from the first frame. */
     background-color: var(--scene);
@@ -137,7 +145,7 @@
   /* Inside the tube's corners, which take a share of the panel rather than a fixed size. */
   @media (width >= 48rem) {
     .flow-scene .flow-scene-bar {
-      padding: max(1rem, 3.5dvh) 4% 1rem;
+      padding: max(1.25rem, 2dvh) max(1.75rem, 2%) 1rem;
       transition: opacity var(--flow-scene-duration) var(--flow-scene-ease);
 
       @starting-style {
