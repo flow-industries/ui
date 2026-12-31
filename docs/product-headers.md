@@ -142,6 +142,7 @@ The ring is 2px wide and 2px out from the avatar, with the avatar's radius plus 
 ## Exceptions
 
 - Authentication dialogs, authorization forms, room and thread toolbars, voice frames, game customizers and chat embeds are embedded or task-local chrome: no top row and no Dock of their own. The host provides the chrome.
+- A screen set in a picture, and the flat pages of an app with a `plain` sidebar, follow [scene.md](scene.md): the sidebar carries the brand and the profile, so there is no top row and no Dock.
 - `Header layout="product"` is the in-flow header these components replace. It stays available while apps migrate.
 - Hero and content logos keep their own scale variants.
 

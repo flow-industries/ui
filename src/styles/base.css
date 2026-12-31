@@ -4,6 +4,7 @@
 @import "./header.css";
 @import "./floating.css";
 @import "./glass.css";
+@import "./scene.css";
 @import "./ink-underline.css";
 
 @layer base {

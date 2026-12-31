@@ -1,0 +1,169 @@
+/* A picture as the setting for one task (Scene): an inset panel with a glass object in the middle. */
+
+@layer base {
+  :root {
+    /* The gap around the panel. A phone gets the picture edge to edge. */
+    --flow-scene-inset: 0px;
+    /* How much black lies between the picture and what sits on it. */
+    --flow-scene-scrim: 22%;
+  }
+
+  @media (width >= 48rem) {
+    :root {
+      --flow-scene-inset: 0.625rem;
+    }
+  }
+}
+
+@layer components {
+  .flow-scene {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    height: calc(100dvh - 2 * var(--flow-scene-inset));
+    margin: var(--flow-scene-inset);
+    overflow: auto;
+    scrollbar-width: thin;
+    border-radius: var(--radius-3xl);
+    /* Shown until the picture loads, so white text on it is readable from the first frame. */
+    background-color: var(--scene);
+    background-image: var(--flow-scene-image);
+    background-position: var(--flow-scene-position, center);
+    background-size: cover;
+    transition: margin 200ms var(--ease-out);
+  }
+
+  /* An open sidebar on the page's own background already leaves the gap on its side. */
+  [data-slot="sidebar"][data-variant="plain"][data-state="expanded"][data-side="left"]
+    ~ *
+    .flow-scene {
+    margin-left: 0;
+  }
+
+  [data-slot="sidebar"][data-variant="plain"][data-state="expanded"][data-side="right"]
+    ~ *
+    .flow-scene {
+    margin-right: 0;
+  }
+
+  .flow-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: color-mix(
+      in oklab,
+      black var(--flow-scene-scrim),
+      transparent
+    );
+  }
+
+  @media (width < 48rem) {
+    .flow-scene {
+      border-radius: 0;
+    }
+
+    @media (orientation: portrait) {
+      .flow-scene {
+        background-image: var(
+          --flow-scene-portrait-image,
+          var(--flow-scene-image)
+        );
+        background-position: var(
+          --flow-scene-portrait-position,
+          var(--flow-scene-position, center)
+        );
+      }
+    }
+  }
+
+  .flow-scene-bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 1rem;
+  }
+
+  .flow-scene .flow-scene-bar {
+    color: white;
+  }
+
+  /* An open sidebar already shows the brand, the profile and its own toggle. */
+  @media (width >= 48rem) {
+    [data-slot="sidebar"][data-state="expanded"] ~ * .flow-scene-bar {
+      display: none;
+    }
+  }
+
+  .flow-scene-content {
+    display: grid;
+    align-items: center;
+    min-height: 100%;
+    padding: clamp(2rem, 7vh, 5rem) 2rem;
+  }
+
+  /* Above the middle, where the eye expects the centre. */
+  .flow-scene-content > * {
+    width: 100%;
+    min-width: 0;
+    max-width: 44rem;
+    margin-inline: auto;
+    padding-bottom: 4vh;
+  }
+
+  @media (width < 48rem) {
+    .flow-scene-bar {
+      padding-inline: 0.75rem;
+    }
+
+    .flow-scene-content {
+      padding: calc(6rem + env(safe-area-inset-top, 0px)) 1rem
+        calc(3rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (orientation: portrait) {
+      .flow-scene-content {
+        padding-bottom: 12vh;
+      }
+    }
+  }
+
+  @media (width < 24rem) {
+    .flow-scene-content {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  @media (forced-colors: active), print {
+    .flow-scene {
+      background-image: none;
+    }
+
+    .flow-scene::before {
+      display: none;
+    }
+  }
+
+  @media print {
+    .flow-scene {
+      height: auto;
+      background-color: transparent;
+    }
+  }
+}
+
+/* In the utilities layer, so these outrank the components' own colours. */
+@layer utilities {
+  .flow-scene-bar :is([data-slot="header-brand"], .flow-profile-pill) {
+    color: inherit;
+  }
+
+  @media print {
+    .flow-scene :is(.flow-scene-bar, [data-slot="scene-title"]) {
+      color: var(--foreground);
+    }
+  }
+}
