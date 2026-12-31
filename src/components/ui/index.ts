@@ -44,6 +44,7 @@ export * from "./profile-pill";
 export * from "./progress";
 export * from "./radio-group";
 export * from "./resizable";
+export * from "./scene";
 export * from "./scroll-area";
 export * from "./select";
 export * from "./separator";

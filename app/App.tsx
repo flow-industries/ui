@@ -276,6 +276,12 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "../src/components/ui/resizable";
+import {
+  Scene,
+  SceneBar,
+  SceneContent,
+  SceneTitle,
+} from "../src/components/ui/scene";
 import { ScrollArea } from "../src/components/ui/scroll-area";
 import {
   Select,
@@ -3055,6 +3061,11 @@ function ComponentsShowcase() {
         <DockShowcase />
       </Section>
 
+      {/* Scene */}
+      <Section title="Scene" wide>
+        <SceneShowcase />
+      </Section>
+
       {/* Glass */}
       <Section title="Glass" wide>
         <Preview label="flow-glass over black, white and color: text keeps its contrast on each">
@@ -3268,6 +3279,73 @@ function FloatingHeaderShowcase() {
           ))}
         </section>
       </div>
+    </div>
+  );
+}
+
+function SceneShowcase() {
+  return (
+    <div
+      className="relative h-[36rem] overflow-hidden rounded-xl border-[length:var(--border-width)] border-secondary bg-background [contain:layout]"
+      data-testid="scene-demo"
+    >
+      <SidebarProvider className="h-full min-h-0">
+        <Sidebar variant="plain" className="h-full">
+          <SidebarHeader>
+            <HeaderBrand label="Post" />
+            <SidebarTrigger />
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              {[
+                { icon: PenLine, label: "New post" },
+                { icon: LayoutGrid, label: "Pipeline" },
+                { icon: Archive, label: "History" },
+              ].map((item) => (
+                <SidebarMenuItem key={item.label}>
+                  <SidebarMenuButton
+                    size="comfortable"
+                    isActive={item.label === "New post"}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter>
+            <ProfilePill username="fern" status="online" self />
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset className="min-w-0">
+          <Scene
+            image="/scene.webp"
+            portraitImage="/scene-portrait.webp"
+            position="35% 58%"
+            portraitPosition="50% 85%"
+            className="h-auto min-h-0 flex-1"
+          >
+            <SceneBar>
+              <SidebarTrigger />
+              <HeaderBrand label="Post" />
+            </SceneBar>
+            <SceneContent>
+              <SceneTitle>What’s on your mind?</SceneTitle>
+              <div className="flow-glass rounded-3xl p-4">
+                <Textarea
+                  aria-label="Post"
+                  placeholder="Write a post…"
+                  className="min-h-24 bg-transparent"
+                />
+                <div className="mt-2 flex justify-end">
+                  <Button>Post</Button>
+                </div>
+              </div>
+            </SceneContent>
+          </Scene>
+        </SidebarInset>
+      </SidebarProvider>
     </div>
   );
 }

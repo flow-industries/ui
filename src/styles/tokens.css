@@ -128,6 +128,9 @@
   --focus: var(--color-pink);
   --overlay: oklch(0 0 0 / 0.1);
 
+  /* Under a picture that hasn't loaded. Dark in both themes: the text on a scene is white. */
+  --scene: oklch(0.25 0 0);
+
   --glass: color-mix(in oklab, var(--background) 80%, transparent);
   --glass-highlight: oklch(1 0 0 / 0.7);
   --glass-edge: oklch(0 0 0 / 0.08);

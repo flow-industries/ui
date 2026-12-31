@@ -13,6 +13,7 @@ src/
     tokens.css          <- Design tokens (@theme, :root, .dark)
     base.css            <- Tailwind imports + base layer + font import
     glass.css           <- flow-glass, the material of floating controls
+    scene.css           <- Scene, the inset picture panel and its geometry
     fonts.css           <- @font-face declarations (Geist Sans, Mono)
   utils/cn.ts           <- clsx + tailwind-merge
   hooks/use-mobile.ts   <- Mobile detection hook
@@ -67,6 +68,7 @@ token stored anywhere).
 - `className` styles the control a consumer can see — the `<input>`, `<select>`, or trigger — never a layout wrapper around it. A wrapper that exists to anchor an overlay (`native-select`'s chevron, `input-otp`'s slots) is reachable through a second prop (`containerClassName`), which is also where width, margin, and flex/grid placement belong.
 - Interactive controls guarantee a 44px touch target with `pointer-coarse:min-h-11`. It is a floor on coarse pointers only — fine-pointer density is unchanged, and a consumer opting out needs the same variant (`pointer-coarse:min-h-0`).
 - Floating controls sit on `flow-glass` (`src/styles/glass.css`, rules in `docs/glass.md`); content, dialogs and toasts stay opaque. Never add a border, ring or shadow to it, and never nest it.
+- A screen set in a picture uses `Scene`, with `<Sidebar variant="plain">` where people have a list of their own things (`docs/scene.md`).
 - Label and field pairs follow `docs/fields.md`: `Field` with `FieldLabel`, medium label over regular text, and no size, weight or color classes on either.
 - No focus rings — only border color changes for focus indication. Use `--focus` token (pink).
 - Never use `transition-all` — specify exact properties (e.g. `transition-[color,background-color,border-color]`).

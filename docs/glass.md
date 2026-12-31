@@ -2,7 +2,7 @@
 
 Interfaces have two layers. **Content** is flat and opaque and runs edge to edge. **Floating controls** sit above it on glass, so the content stays visible around and beneath them. `flow-glass` is that material, and it ships in `styles/base.css`.
 
-`Dock`, `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`, `Menubar`, `NavigationMenu`, `Select`, `Combobox`, `Sheet` and `Drawer` already use it. Reach for the class only when a floating control has no component:
+`Dock`, `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu`, `Menubar`, `NavigationMenu`, `Select`, `Combobox`, `Sheet` and `Drawer` already use it. Reach for the class only when a floating control has no component, or for the one object on a [`Scene`](scene.md):
 
 ```tsx
 <div className="flow-glass rounded-xl p-1">…</div>
@@ -10,7 +10,7 @@ Interfaces have two layers. **Content** is flat and opaque and runs edge to edge
 
 ## Rules
 
-- **Controls only.** Cards, tables, page sections and backgrounds stay opaque. Dialogs, alert dialogs and toasts do too: they carry a decision or a message that must be read first.
+- **Controls only.** The one exception is the object a [`Scene`](scene.md) is about, such as a composer or a sign-in form over its picture. Cards, tables, page sections and backgrounds stay opaque. Dialogs, alert dialogs and toasts do too: they carry a decision or a message that must be read first.
 - **Never glass inside glass.** A nested blur can't see past its parent. The Dock's rail labels are solid for this reason.
 - **Add nothing to it.** The material brings its own edge, highlight and shadow: no border, `ring-*`, `shadow-*` or tint on top.
 - **Concentric corners.** The glass's radius is its content's radius plus the padding between them.
