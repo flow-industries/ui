@@ -28,6 +28,7 @@ A scene is a function that takes a canvas and the first look, and returns `isRea
 - pauses out of view, and draws fewer pixels on a device that can't keep up
 - holds a single frame under reduced motion (`isStill`: refine that frame, as no other follows)
 - never restarts when the page renders again
+- moves the camera to another `place`, eased
 
 ## Looks
 
@@ -45,6 +46,21 @@ Pick one per page. To compare them, switch `look` on a branch and delete the swi
 **Treat what sits above the same way.** Sharp text and icons over a worn picture look pasted on. `VhsFilter` gives them the same bleed, slip and grain. Put `vhsFilter` on each group (logo, title, controls), as tight around it as possible: its cost is its area. An element with a filter flattens its own 3D transforms, so set it on the element with `perspective`, not on the one with `preserve-3d`. There is no filter for `tv` and `pixel` yet.
 
 To add a look, write a fragment shader against `picture`, `seconds`, `night` and `dots` in `src/webgl/looks.ts`, and measure in CSS pixels (`size = textureSize / dots`) so it looks the same on every screen.
+
+## Moving the camera
+
+A page can have more than one view of the same place, instead of a scroll. Give `SceneCanvas` a `place`, such as 0 for the first view and 1 for the second. The camera eases there in about two seconds, can turn around halfway, and jumps under reduced motion. The scene reads `moment.place` and decides what it means:
+
+```ts
+const eye = [x * 0.4 + place * 4, y * 0.2 + place * 6, place * -30];
+const level = -0.17 * (1 - place) + 0.5 * place; // where the horizon stands, from -1 to 1
+```
+
+- **Go somewhere.** Travel forward, rise and tip down together: near clouds slide past and the summit grows. A pan alone looks like a picture being dragged.
+- **Keep the horizon in both views,** or the second one loses the place.
+- **Calm ground for each view:** the sky or the clouds behind the text, the subject to one side.
+- **Move the page's content with it,** by CSS, in 1.5s with `cubic-bezier(0.3, 0, 0.1, 1)`. What leaves passes over the camera and grows; what arrives comes from the horizon's side and is smaller. Hide the view that is away with `visibility`, so nobody tabs into it.
+- **The wheel, a swipe and the scroll keys** choose a view rather than drag the camera. Add a button that does the same, and with `@media (scripting: none)` stack the views on a page that scrolls.
 
 ## Pieces
 
@@ -93,6 +109,7 @@ To add a look, write a fragment shader against `picture`, `seconds`, `night` and
 - **A texture can't be read and written at once.** Unbind it before drawing into it.
 - **`EXT_color_buffer_float`** is needed for float textures you draw into. Return `null` without it.
 - **Macro parameters named `x`, `y` or `r`** replace `.x`, `.y` and `.r` inside the macro.
+- **A scene has a front.** Check what the camera can see from every place: land may end behind the first one, and clouds nearer than their first step are cut off, so rise before looking down.
 - **`gl.useProgram`** fails the React hooks lint. Use `program.activate()`.
 - **A new scene function on every render** starts the scene again. Define it outside the component.
 - **State that changes on hover** must not reach the scene. Move things with the scene in `onDraw`, through CSS variables and from `gaze`: `x` and `y` drift on their own, and controls must rest when the mouse does.

@@ -8,6 +8,11 @@ export interface SceneCanvasProps
   /** Builds the scene. Define it outside the component: a new function starts the scene again. */
   scene: CreateScene;
   look?: SceneLook | undefined;
+  /**
+   * Where on its path the camera should be, such as 0 for the first view and 1 for the next.
+   * It eases there, and the scene reads it as `moment.place`.
+   */
+  place?: number | undefined;
   /** Runs after each frame, for things that move with the scene. Keep React state out of it. */
   onDraw?: ((moment: SceneMoment) => void) | undefined;
 }
@@ -19,24 +24,30 @@ export interface SceneCanvasProps
 export function SceneCanvas({
   scene,
   look = "clean",
+  place = 0,
   onDraw,
   className,
   ...props
 }: SceneCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const running = useRef<ReturnType<typeof runScene>>(null);
-  const latest = useRef({ look, onDraw });
+  const latest = useRef({ look, place, onDraw });
 
   useEffect(() => {
-    latest.current = { look, onDraw };
+    latest.current = { look, place, onDraw };
     running.current?.setLook(look);
-  }, [look, onDraw]);
+    running.current?.setPlace(place);
+  }, [look, place, onDraw]);
 
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
-    const made = runScene(element, scene, latest.current.look, (moment) =>
-      latest.current.onDraw?.(moment),
+    const made = runScene(
+      element,
+      scene,
+      latest.current.look,
+      (moment) => latest.current.onDraw?.(moment),
+      latest.current.place,
     );
     running.current = made;
     return () => {
