@@ -1,6 +1,6 @@
 {
   "name": "@flow-industries/ui",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -33,6 +33,7 @@
     "./styles/tokens.css": "./src/styles/tokens.css",
     "./styles/base.css": "./src/styles/base.css",
     "./styles/fonts.css": "./src/styles/fonts.css",
+    "./webgl": "./src/webgl/index.ts",
     "./focus": "./src/focus/index.ts",
     "./focus/core": "./src/focus/core.ts"
   },

@@ -19,6 +19,7 @@ src/
   hooks/use-mobile.ts   <- Mobile detection hook
   loaders/              <- Loader + one Hairline figure per product (kernel vendored, MIT)
   focus/                <- Practice timer: session reducer, subject search, same-origin client, provider, panel. core.ts is the React-free entry
+  webgl/                <- 3D scenes drawn in code: SceneCanvas, the TV, Pixel and VHS looks, GLSL pieces, VhsFilter for what sits above
   ink-underline/        <- Underlines that keep clear of descenders: canvas ink measurement, pen geometry, DOM controller
   components/
     logo.tsx            <- Flow logo + LogoSpinner
@@ -69,6 +70,8 @@ token stored anywhere).
 - Interactive controls guarantee a 44px touch target with `pointer-coarse:min-h-11`. It is a floor on coarse pointers only — fine-pointer density is unchanged, and a consumer opting out needs the same variant (`pointer-coarse:min-h-0`).
 - Floating controls sit on `flow-glass` (`src/styles/glass.css`, rules in `docs/glass.md`); content, dialogs and toasts stay opaque. Never add a border, ring or shadow to it, and never nest it.
 - A screen set in a picture uses `Scene`, with `<Sidebar variant="plain">` where people have a list of their own things (`docs/scene.md`).
+- A 3D scene is drawn in code with `src/webgl` (`docs/3d-scenes.md`): no 3D library, model or image files. `app/ridges-scene.ts` is the scene to start from. Each piece there exists because a shipped scene needed it; add the next one the same way, with what it taught in the guide.
+- Call `program.activate()`, never `gl.useProgram`: the hooks lint rule takes it for a React hook.
 - Label and field pairs follow `docs/fields.md`: `Field` with `FieldLabel`, medium label over regular text, and no size, weight or color classes on either.
 - No focus rings — only border color changes for focus indication. Use `--focus` token (pink).
 - Never use `transition-all` — specify exact properties (e.g. `transition-[color,background-color,border-color]`).
@@ -77,5 +80,5 @@ token stored anywhere).
 - Toast uses Base UI native Toast, not sonner.
 - Drawer uses Base UI native Drawer, not vaul.
 - Motion-based components (accordion, tabs, word-flash) respect `useReducedMotion()`.
-- Page-level loading states use `Loader` from `@flow-industries/ui/loaders` with the product's figure, not full-page `Skeleton` layouts. Figures in `src/loaders/figures/` are written with the `hairline-create` skill (from `@lucasmarkes/hairline`) and kept in its format so they can be iterated there; `kernel.ts` is the package's kernel, unchanged. Biome skips both. Each figure's default export ends in `satisfies LoaderFigure`, so its literal infers the tuple types consumers need; `tsconfig.consumer.json` typechecks the loaders, `src/focus` and `src/ink-underline` under consumer-strict flags (`noUncheckedIndexedAccess` and friends), because ui ships source and consumers compile it with their own settings. A figure must loop on its own from the first frame and hold a composed rest pose under reduced motion.
+- Page-level loading states use `Loader` from `@flow-industries/ui/loaders` with the product's figure, not full-page `Skeleton` layouts. Figures in `src/loaders/figures/` are written with the `hairline-create` skill (from `@lucasmarkes/hairline`) and kept in its format so they can be iterated there; `kernel.ts` is the package's kernel, unchanged. Biome skips both. Each figure's default export ends in `satisfies LoaderFigure`, so its literal infers the tuple types consumers need; `tsconfig.consumer.json` typechecks the loaders, `src/focus`, `src/webgl` and `src/ink-underline` under consumer-strict flags (`noUncheckedIndexedAccess` and friends), because ui ships source and consumers compile it with their own settings. A figure must loop on its own from the first frame and hold a composed rest pose under reduced motion.
 - No sidebar-specific color tokens — sidebar uses `secondary`, `tertiary`, `foreground` directly.

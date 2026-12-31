@@ -9,6 +9,7 @@
     "src/loaders",
     "src/focus",
     "src/ink-underline",
+    "src/webgl",
     "tests/loaders.types.ts"
   ]
 }
