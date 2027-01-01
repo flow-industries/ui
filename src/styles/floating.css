@@ -36,6 +36,18 @@
     /* Room content keeps clear of the desktop rail (inline end) and the phone bar (block end). */
     --flow-dock-rail-room: 5rem;
     --flow-dock-bar-room: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+    --flow-toast-bottom: 2rem;
+  }
+
+  /* On a phone toasts sit near the edge, or above the Dock's bar so that it stays in reach. */
+  @media (width < 40rem) {
+    :root {
+      --flow-toast-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    :root:has([data-slot="dock"][data-dock-layout="auto"]) {
+      --flow-toast-bottom: var(--flow-dock-bar-room);
+    }
   }
 
   @media (width >= 48rem) {
