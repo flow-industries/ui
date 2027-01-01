@@ -23,7 +23,7 @@ function ToastProvider({ children }: { children: React.ReactNode }) {
     <Toast.Provider toastManager={toastManager} timeout={5000} limit={5}>
       {children}
       <Toast.Portal>
-        <Toast.Viewport className="fixed bottom-8 right-8 z-[100] w-[360px]">
+        <Toast.Viewport className="fixed right-4 bottom-(--flow-toast-bottom,2rem) z-[100] w-[min(360px,calc(100%-2rem))] sm:right-8">
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>
@@ -56,7 +56,7 @@ function ToastList() {
       <Toast.Root
         key={t.id}
         toast={t}
-        className="group pointer-events-auto absolute bottom-0 right-0 w-full select-none rounded-lg bg-background p-4 shadow-lg ring-[length:var(--border-width)] ring-primary/10 [--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y,0px))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))] z-[calc(1000-var(--toast-index))] h-[var(--height)] origin-bottom transition-[transform,scale,translate,opacity,height] duration-500 ease-(--ease-out-expo) [transform:translateX(var(--toast-swipe-movement-x,0px))_translateY(calc(var(--toast-swipe-movement-y,0px)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] data-expanded:h-[var(--toast-height)] data-expanded:[transform:translateX(var(--toast-swipe-movement-x,0px))_translateY(var(--offset-y))] data-starting-style:[transform:translateY(150%)] data-ending-style:opacity-0 data-ending-style:scale-95 data-ending-style:translate-y-4 before:pointer-events-none data-expanded:before:pointer-events-auto before:absolute before:inset-x-0 before:-top-[var(--gap)] before:h-[var(--gap)] before:content-['']"
+        className="group pointer-events-auto absolute bottom-0 right-0 w-full select-none rounded-lg bg-background shadow-lg ring-[length:var(--border-width)] ring-primary/10 [--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y,0px))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))] z-[calc(1000-var(--toast-index))] h-[var(--height)] origin-bottom transition-[transform,scale,translate,opacity,height] duration-500 ease-(--ease-out-expo) [transform:translateX(var(--toast-swipe-movement-x,0px))_translateY(calc(var(--toast-swipe-movement-y,0px)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] data-expanded:h-[var(--toast-height)] data-expanded:[transform:translateX(var(--toast-swipe-movement-x,0px))_translateY(var(--offset-y))] data-starting-style:[transform:translateY(150%)] data-ending-style:opacity-0 data-ending-style:scale-95 data-ending-style:translate-y-4 before:pointer-events-none data-expanded:before:pointer-events-auto before:absolute before:inset-x-0 before:-top-[var(--gap)] before:h-[var(--gap)] before:content-['']"
         style={
           accent
             ? {
@@ -73,9 +73,9 @@ function ToastList() {
             : undefined
         }
       >
-        <Toast.Content className="relative flex items-center gap-3 overflow-hidden transition-opacity duration-200 ease-(--ease-out) data-behind:pointer-events-none data-behind:opacity-0 data-expanded:pointer-events-auto data-expanded:opacity-100">
+        <Toast.Content className="relative flex items-center gap-3 overflow-hidden p-4 transition-opacity duration-200 ease-(--ease-out) data-behind:pointer-events-none data-behind:opacity-0 data-expanded:pointer-events-auto data-expanded:opacity-100">
           {icon && <div className="shrink-0">{icon}</div>}
-          <div className="flex-1 space-y-1">
+          <div className="min-w-0 flex-1 space-y-1 wrap-anywhere">
             {t.data?.title && (
               <Toast.Title className="text-sm font-medium tracking-tighter text-muted-foreground">
                 {t.data.title}
@@ -87,8 +87,9 @@ function ToastList() {
               </Toast.Description>
             )}
           </div>
-          <Toast.Close className="shrink-0 rounded-md p-1 text-muted-foreground opacity-0 transition-[opacity,scale,color] duration-150 ease-(--ease-out) hover:text-foreground group-hover:opacity-100 active:scale-95">
+          <Toast.Close className="-my-1 flex size-6 shrink-0 items-center justify-center rounded-md border-[length:var(--border-width)] border-transparent text-muted-foreground opacity-0 outline-none transition-[opacity,scale,color,border-color] duration-150 ease-(--ease-out) hover:text-foreground focus-visible:border-focus focus-visible:opacity-100 group-hover:opacity-100 active:scale-95 pointer-coarse:-m-3.5 pointer-coarse:size-11 pointer-coarse:opacity-100">
             <XIcon className="size-3.5" />
+            <span className="sr-only">Close</span>
           </Toast.Close>
         </Toast.Content>
       </Toast.Root>
